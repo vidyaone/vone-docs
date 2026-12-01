@@ -86,6 +86,16 @@
     </ul>
   </div>
   <div class="menu">
+    <a href="#domain">Domain</a>
+    <ul class="submenu">
+      <li><a href="#get-domain-status"><code>GET /domain/status</code></a></li>
+      <li><a href="#post-domain-sub"><code>POST /domain/sub</code></a></li>
+      <li><a href="#post-domain-custom"><code>POST /domain/custom</code></a></li>
+      <li><a href="#get-domain-sub-history"><code>GET /domain/sub/history</code></a></li>
+      <li><a href="#get-domain-custom-history"><code>GET /domain/custom/history</code></a></li>
+    </ul>
+  </div>
+  <div class="menu">
     <a href="#module">Module</a>
     <ul class="submenu">
       <li><a href="#get-module"><code>GET /module</code></a></li>
@@ -101,6 +111,15 @@
       <li><a href="#get-page"><code>GET /page</code></a></li>
       <li><a href="#get-page-websitedisplay"><code>GET /page/websitedisplay</code></a></li>
       <li><a href="#post-page"><code>POST /page</code></a></li>
+    </ul>
+  </div>
+  <div class="menu">
+    <a href="#template">Template</a>
+    <ul class="submenu">
+      <li><a href="#get-template"><code>GET /template</code></a></li>
+      <li><a href="#get-template-history"><code>GET /template/history</code></a></li>
+      <li><a href="#get-template-paid"><code>GET /template/paid</code></a></li>
+      <li><a href="#post-template"><code>POST /template</code></a></li>
     </ul>
   </div>
   <div class="menu">
@@ -125,7 +144,7 @@
 
 <main>
 <h1>vWebsite-AdminAPI — Developer Guide</h1>
-<p class="small">Documents the <strong>DataJson</strong>, <strong>Module</strong>, <strong>Page</strong>, <strong>Onboard</strong>, and <strong>Plugin</strong> resources.</p>
+<p class="small">Documents the <strong>DataJson</strong>, <strong>Domain</strong>, <strong>Module</strong>, <strong>Page</strong>, <strong>Template</strong>, <strong>Onboard</strong>, and <strong>Plugin</strong> resources.</p>
 
 <section id="postman-setup">
 <h2>Postman setup guide</h2>
@@ -199,12 +218,12 @@
     <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td>A request field fails validation (e.g. empty required string, institution not resolved), the body is malformed, or a required body field is missing.</td></tr>
     <tr><td class="status-err">400</td><td><code>INVALID_INPUT</code></td><td>The request is rejected after validation — a bad file name, JSON that is too deep or too large, a plugin that is already purchased (<a href="#post-plugin">POST /plugin</a>), or a value that fails a database check.</td></tr>
     <tr><td class="status-err">400</td><td><code>REQUIRED_FIELD</code></td><td><code>product</code> is missing from the query string.</td></tr>
-    <tr><td class="status-err">400</td><td><code>LIMIT_EXCEEDED</code></td><td>Saving modules would raise the number of modules with <code>websiteDisplay: true</code> above the institution's plan limit (<a href="#post-module">POST /module</a>).</td></tr>
+    <tr><td class="status-err">400</td><td><code>LIMIT_EXCEEDED</code></td><td>Saving modules would raise the number of modules with <code>websiteDisplay: true</code> above the institution's plan limit (<a href="#post-module">POST /module</a>), or the plan's domain change limit is reached (<a href="#post-domain-sub">POST /domain/sub</a>, <a href="#post-domain-custom">POST /domain/custom</a>).</td></tr>
     <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required — missing or invalid session.</td></tr>
-    <tr><td class="status-err">403</td><td><code>FORBIDDEN</code></td><td>The request targets something the caller may not change — e.g. a system-generated file on <a href="#post-data">POST /data</a>.</td></tr>
+    <tr><td class="status-err">403</td><td><code>FORBIDDEN</code></td><td>The request targets something the caller may not change — e.g. a system-generated file on <a href="#post-data">POST /data</a>, or a custom domain the plan doesn't allow (<a href="#post-domain-custom">POST /domain/custom</a>).</td></tr>
     <tr><td class="status-err">403</td><td><code>EXPIRED</code></td><td>The plugin's trial or plan has expired (<a href="#post-plugin">POST /plugin</a>, <a href="#put-plugin-websitedisplay">PUT /plugin/websitedisplay</a>).</td></tr>
-    <tr><td class="status-err">404</td><td><code>RECORD_NOT_FOUND</code></td><td>The requested file, module, page, plan or institution does not exist; a submitted module/page name (or pairing) is not in the lookup catalog (<a href="#get-module-list-pages">GET /module/list-pages</a>); a <code>pluginCode</code> is not a recognized plugin for the calling product, or a paid plugin has no trial (<a href="#post-plugin">POST /plugin</a>); or the plugin has not been added for this institution (<a href="#put-plugin-websitedisplay">PUT /plugin/websitedisplay</a>). Not used by <a href="#onboard">Onboard</a> — those routes return <code>false</code> instead.</td></tr>
-    <tr><td class="status-err">409</td><td><code>DUPLICATE_RECORD</code></td><td>Unique-constraint conflict.</td></tr>
+    <tr><td class="status-err">404</td><td><code>RECORD_NOT_FOUND</code></td><td>The requested file, module, page, plan or institution does not exist; a submitted module/page name (or pairing) is not in the lookup catalog (<a href="#get-module-list-pages">GET /module/list-pages</a>); a <code>pluginCode</code> is not a recognized plugin for the calling product, or a paid plugin has no trial (<a href="#post-plugin">POST /plugin</a>); a <code>templateCode</code> is not a recognized template for the calling product, or a paid template has not been purchased (<a href="#post-template">POST /template</a>); or the plugin has not been added for this institution (<a href="#put-plugin-websitedisplay">PUT /plugin/websitedisplay</a>). Not used by <a href="#onboard">Onboard</a> — those routes return <code>false</code> instead.</td></tr>
+    <tr><td class="status-err">409</td><td><code>DUPLICATE_RECORD</code></td><td>Unique-constraint conflict — e.g. a subdomain or custom domain that belongs to another institution (<a href="#post-domain-sub">POST /domain/sub</a>, <a href="#post-domain-custom">POST /domain/custom</a>).</td></tr>
     <tr><td class="status-err">409</td><td><code>FOREIGN_KEY_VIOLATION</code></td><td>A referenced record (e.g. the institution) does not exist.</td></tr>
     <tr><td class="status-err">409</td><td><code>INVALID_STATE</code></td><td>A page is being saved with <code>websiteDisplay: true</code> while its module is disabled or not saved (<a href="#post-page">POST /page</a>).</td></tr>
     <tr><td class="status-err">499</td><td>—</td><td>Client disconnected mid-request. No body.</td></tr>
@@ -312,7 +331,7 @@
     }
   }
 }</code></pre>
-<p class="small">Per-file presign problems go into <code>rejected[]</code> (reasons: <code>missing_file_name</code> for an empty name, <code>unsupported_file_type</code>, <code>presign_generation_failed</code>, or a validation message) — they do not fail the request. Presigned upload URLs expire after 120 s and cap the upload at 10 MB. Uploading a file with the same name again replaces the earlier upload.</p>
+<p class="small">Per-file presign problems go into <code>rejected[]</code> (reasons: <code>missing_file_name</code> for an empty name, <code>unsupported_file_type</code>, <code>presign_generation_failed</code>, or a validation message) — they do not fail the request. Presigned upload URLs expire after 120 s and cap the upload at 10 MB. Uploading a file with the same name again replaces the earlier upload. Each upload must be sent with a <code>Content-Type</code> starting with its <code>contentTypePrefix</code>: <code>image/</code> for images, <code>application/pdf</code>, <code>text/plain</code>, <code>text/csv</code>, <code>application/vnd.ms-excel</code> (xls), <code>application/vnd.openxmlformats-officedocument.spreadsheetml.sheet</code> (xlsx), <code>application/msword</code> (doc), <code>application/vnd.openxmlformats-officedocument.wordprocessingml.document</code> (docx).</p>
 
 <h4>Error responses</h4>
 <table>
@@ -322,12 +341,284 @@
     <tr><td class="status-err">400</td><td><code>INVALID_INPUT</code></td><td><code>file</code> fails the naming pattern or a path-traversal/shell-character check, <code>data</code> exceeds the depth/key/array limits, or the serialized payload exceeds 10 MB.</td></tr>
     <tr><td class="status-err">400</td><td><code>REQUIRED_FIELD</code></td><td><code>product</code> missing.</td></tr>
     <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required.</td></tr>
-    <tr><td class="status-err">403</td><td><code>FORBIDDEN</code></td><td><code>file</code> is a system-generated file: <code>config_active_page.json</code>, <code>config_active_plugin.json</code>, <code>plugin_notice.json</code> or <code>plugin_announcement.json</code> (any letter case). These can be read with <a href="#get-data">GET /data</a> but not written.</td></tr>
+    <tr><td class="status-err">403</td><td><code>FORBIDDEN</code></td><td><code>file</code> is a system-generated file: <code>config_active_page.json</code>, <code>config_active_plugin.json</code>, <code>config_template.json</code>, <code>plugin_notice.json</code> or <code>plugin_announcement.json</code> (any letter case). These can be read with <a href="#get-data">GET /data</a> but not written.</td></tr>
     <tr><td class="status-err">502</td><td><code>EXTERNAL_SERVICE_ERROR</code></td><td>The file storage backend rejected the write, failed, or did not answer within 10 seconds.</td></tr>
   </tbody>
 </table>
 <p class="note"><strong>Idempotency.</strong> Sending the same <code>Idempotency-Key</code> and body again overwrites the same file with identical bytes and returns <span class="status-ok">200 OK</span> with the same <code>file_key</code> — same final state, not a new record. When <code>upload_files</code> is sent, each call mints fresh presigned upload URLs regardless.</p>
 <p class="note"><strong>Side effect.</strong> After a successful save, the institution's site is flagged as having unpublished changes. If that flag update fails, this request still returns <span class="status-ok">200 OK</span> (the file is already saved).</p>
+</details>
+</section>
+
+<!-- ================================================================= DOMAIN -->
+<section id="domain">
+<h2>Domain</h2>
+<p>The institution's website address — one subdomain and, when the plan allows it, one custom domain. When both are set, the custom domain is the current one. Saving a new value moves the old one to that type's history.</p>
+
+<details id="get-domain-status">
+<summary><span class="method">GET</span> <code>/domain/status</code></summary>
+<p>Get the plan's domain entitlements and the institution's current domain. Call it to render the domain-settings screen.</p>
+
+<h4>Request</h4>
+<table>
+  <thead><tr><th>Environment</th><th>URL</th></tr></thead>
+  <tbody>
+    <tr><td>Testing</td><td><code>GET https://api-vweb.vidyaone.com/test/admin/domain/status?product={product}</code></td></tr>
+    <tr><td>Production</td><td><code>GET https://api-vweb.vidyaone.com/admin/domain/status?product={product}</code></td></tr>
+  </tbody>
+</table>
+
+<h4>Sample request</h4>
+<pre><code>GET /domain/status?product=vweb</code></pre>
+
+<h4>Response — <span class="status-ok">200 OK</span></h4>
+<pre><code>{
+  "success": true,
+  "message": null,
+  "errors": null,
+  "data": {
+    "freeDomain": true,
+    "domainChangeLimit": 3,
+    "customDomainAllow": true,
+    "domainName": "myschool.com",
+    "liveAt": null,
+    "liveStatus": null,
+    "isCustomDomain": true
+  }
+}</code></pre>
+<p class="small"><code>freeDomain</code>, <code>domainChangeLimit</code> and <code>customDomainAllow</code> come from the institution's current plan and may be <code>null</code>. <code>domainName</code>, <code>liveAt</code> and <code>liveStatus</code> describe the live custom domain if there is one (<code>isCustomDomain: true</code>), otherwise the live subdomain (<code>isCustomDomain: false</code>). With neither set, all three are <code>null</code> and <code>isCustomDomain</code> is <code>false</code>.</p>
+
+<h4>Error responses</h4>
+<table>
+  <thead><tr><th>Status</th><th><code>code</code></th><th>Cause</th></tr></thead>
+  <tbody>
+    <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td>Institution not resolved.</td></tr>
+    <tr><td class="status-err">400</td><td><code>REQUIRED_FIELD</code></td><td><code>product</code> missing.</td></tr>
+    <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required.</td></tr>
+    <tr><td class="status-err">404</td><td><code>RECORD_NOT_FOUND</code></td><td>The institution has no plan, or the plan does not exist.</td></tr>
+  </tbody>
+</table>
+</details>
+
+<details id="post-domain-sub">
+<summary><span class="method">POST</span> <code>/domain/sub</code></summary>
+<p>Set the institution's subdomain. Call it when the customer saves a subdomain.</p>
+
+<h4>Request</h4>
+<table>
+  <thead><tr><th>Environment</th><th>URL</th></tr></thead>
+  <tbody>
+    <tr><td>Testing</td><td><code>POST https://api-vweb.vidyaone.com/test/admin/domain/sub?product={product}</code></td></tr>
+    <tr><td>Production</td><td><code>POST https://api-vweb.vidyaone.com/admin/domain/sub?product={product}</code></td></tr>
+  </tbody>
+</table>
+<p class="small">Headers: <code>Content-Type: application/json</code>, <code>Idempotency-Key</code>.</p>
+
+<h4>Sample request</h4>
+<pre><code>POST /domain/sub?product=vweb</code></pre>
+<pre><code>{
+  "postDTO": {              // required object
+    "subDomain": "myschool" // required, string — cleaned first (see Behaviour), then: max 20 chars, only a-z, 0-9 and "-", must start and end with a letter or digit, not a reserved system name (e.g. www, mail, ftp)
+  }
+}</code></pre>
+
+<h4>Behaviour</h4>
+<ul class="tight">
+  <li>Before validation, the value is trimmed and lowercased. Any scheme (<code>https://</code>), <code>user@</code>, path, query, port and trailing dot are dropped, and only the first label is kept (<code>"MySchool.vidyaone.com"</code> → <code>"myschool"</code>). The cleaned value is what gets saved. Inner spaces or underscores are rejected, not removed.</li>
+  <li>Sending the institution's current subdomain changes nothing and returns <span class="status-ok">200 OK</span>.</li>
+  <li>A subdomain used by another institution (now or earlier) is refused.</li>
+  <li>Every save that sets a new subdomain counts towards the plan's <code>domainChangeLimit</code>, including the first save. Once the institution has made that many, further changes are refused. A plan with no limit allows no saves.</li>
+  <li>The previous subdomain moves to <a href="#get-domain-sub-history">GET /domain/sub/history</a>. The new subdomain starts with <code>liveAt</code> and <code>liveStatus</code> as <code>null</code>.</li>
+  <li>Every successful call marks the domain onboarding step complete (<a href="#get-onboard-domain">GET /onboard/domain</a>), even when nothing changed.</li>
+</ul>
+
+<h4>Response — <span class="status-ok">200 OK</span></h4>
+<pre><code>{ "success": true, "message": null, "errors": null, "data": true }</code></pre>
+
+<h4>Error responses</h4>
+<table>
+  <thead><tr><th>Status</th><th><code>code</code></th><th>Cause</th></tr></thead>
+  <tbody>
+    <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing or malformed, <code>postDTO</code> missing, or the cleaned <code>postDTO.subDomain</code> is empty, longer than 20 chars, has a character other than a-z, 0-9 and "-", starts or ends with "-", or is a reserved name. Also returned when the institution or user is not resolved.</td></tr>
+    <tr><td class="status-err">400</td><td><code>LIMIT_EXCEEDED</code></td><td>The plan's subdomain change limit has been reached.</td></tr>
+    <tr><td class="status-err">400</td><td><code>INVALID_INPUT</code></td><td>A submitted value fails a database check constraint.</td></tr>
+    <tr><td class="status-err">400</td><td><code>REQUIRED_FIELD</code></td><td><code>product</code> missing, or a required database column was left null.</td></tr>
+    <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required.</td></tr>
+    <tr><td class="status-err">404</td><td><code>RECORD_NOT_FOUND</code></td><td>The institution has no plan, or the plan does not exist.</td></tr>
+    <tr><td class="status-err">409</td><td><code>DUPLICATE_RECORD</code></td><td>The subdomain belongs to another institution.</td></tr>
+    <tr><td class="status-err">409</td><td><code>FOREIGN_KEY_VIOLATION</code></td><td>A referenced record does not exist.</td></tr>
+  </tbody>
+</table>
+<p class="note"><strong>Idempotency.</strong> Sending the same <code>Idempotency-Key</code> and body again returns <span class="status-ok">200 OK</span> <code>data: true</code>. The value is already current, so the repeat changes nothing, doesn't count towards the limit and fires no event.</p>
+<p class="note"><strong>Side effect.</strong> When the subdomain changes, the site is flagged as having unpublished changes. If that fails, the request still returns <span class="status-ok">200 OK</span>.</p>
+<h4>Events</h4>
+<p>Fires <code>DOMAIN_SUB_UPDATED</code> after the save, only when the subdomain actually changed.</p>
+</details>
+
+<details id="post-domain-custom">
+<summary><span class="method">POST</span> <code>/domain/custom</code></summary>
+<p>Set the institution's custom domain. Call it when the customer saves their own domain name.</p>
+
+<h4>Request</h4>
+<table>
+  <thead><tr><th>Environment</th><th>URL</th></tr></thead>
+  <tbody>
+    <tr><td>Testing</td><td><code>POST https://api-vweb.vidyaone.com/test/admin/domain/custom?product={product}</code></td></tr>
+    <tr><td>Production</td><td><code>POST https://api-vweb.vidyaone.com/admin/domain/custom?product={product}</code></td></tr>
+  </tbody>
+</table>
+<p class="small">Headers: <code>Content-Type: application/json</code>, <code>Idempotency-Key</code>.</p>
+
+<h4>Sample request</h4>
+<pre><code>POST /domain/custom?product=vweb</code></pre>
+<pre><code>{
+  "postDTO": {                  // required object
+    "domainName": "myschool.com" // required, string — cleaned first (see Behaviour), then: max 100 chars, a full domain (at least two dot-separated parts), each part only a-z, 0-9 and "-" and starting/ending with a letter or digit, ending in a valid top-level domain, not reserved
+  }
+}</code></pre>
+
+<h4>Behaviour</h4>
+<ul class="tight">
+  <li>Before validation, the value is trimmed and lowercased. Any scheme (<code>https://</code>), <code>user@</code>, path, query, port and trailing dot are dropped (<code>"https://MySchool.com/home"</code> → <code>"myschool.com"</code>). The cleaned value is what gets saved.</li>
+  <li>The top-level domain must be letters only (2–63) or an <code>xn--</code> punycode TLD, so an IP address is never accepted.</li>
+  <li>When the domain has three or more parts, the first part must not be a reserved system name (e.g. <code>www.example.com</code> is refused). Reserved domains, and every name under them, are refused too.</li>
+  <li>Allowed only when the plan's <code>customDomainAllow</code> is <code>true</code>.</li>
+  <li>Sending the institution's current custom domain changes nothing and returns <span class="status-ok">200 OK</span>.</li>
+  <li>A domain used by another institution (now or earlier) is refused.</li>
+  <li>Every save that sets a new custom domain counts towards the plan's <code>domainChangeLimit</code>, including the first save. This count is separate from the subdomain count. Once the institution has made that many, further changes are refused. A plan with no limit allows no saves.</li>
+  <li>The previous custom domain moves to <a href="#get-domain-custom-history">GET /domain/custom/history</a>. The new custom domain starts with <code>liveAt</code> and <code>liveStatus</code> as <code>null</code>.</li>
+  <li>Every successful call marks the domain onboarding step complete (<a href="#get-onboard-domain">GET /onboard/domain</a>), even when nothing changed.</li>
+</ul>
+
+<h4>Response — <span class="status-ok">200 OK</span></h4>
+<pre><code>{ "success": true, "message": null, "errors": null, "data": true }</code></pre>
+
+<h4>Error responses</h4>
+<table>
+  <thead><tr><th>Status</th><th><code>code</code></th><th>Cause</th></tr></thead>
+  <tbody>
+    <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing or malformed, <code>postDTO</code> missing, or the cleaned <code>postDTO.domainName</code> is empty, longer than 100 chars, not a full domain, has an invalid part or top-level domain, or is reserved. Also returned when the institution or user is not resolved.</td></tr>
+    <tr><td class="status-err">400</td><td><code>LIMIT_EXCEEDED</code></td><td>The plan's custom domain change limit has been reached.</td></tr>
+    <tr><td class="status-err">400</td><td><code>INVALID_INPUT</code></td><td>A submitted value fails a database check constraint.</td></tr>
+    <tr><td class="status-err">400</td><td><code>REQUIRED_FIELD</code></td><td><code>product</code> missing, or a required database column was left null.</td></tr>
+    <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required.</td></tr>
+    <tr><td class="status-err">403</td><td><code>FORBIDDEN</code></td><td>The current plan does not allow a custom domain.</td></tr>
+    <tr><td class="status-err">404</td><td><code>RECORD_NOT_FOUND</code></td><td>The institution has no plan, or the plan does not exist.</td></tr>
+    <tr><td class="status-err">409</td><td><code>DUPLICATE_RECORD</code></td><td>The domain belongs to another institution.</td></tr>
+    <tr><td class="status-err">409</td><td><code>FOREIGN_KEY_VIOLATION</code></td><td>A referenced record does not exist.</td></tr>
+  </tbody>
+</table>
+<p class="note"><strong>Idempotency.</strong> Sending the same <code>Idempotency-Key</code> and body again returns <span class="status-ok">200 OK</span> <code>data: true</code>. The value is already current, so the repeat changes nothing, doesn't count towards the limit and fires no event.</p>
+<p class="note"><strong>Side effect.</strong> When the custom domain changes, the site is flagged as having unpublished changes. If that fails, the request still returns <span class="status-ok">200 OK</span>.</p>
+<h4>Events</h4>
+<p>Fires <code>DOMAIN_CUSTOM_UPDATED</code> after the save, only when the custom domain actually changed.</p>
+</details>
+
+<details id="get-domain-sub-history">
+<summary><span class="method">GET</span> <code>/domain/sub/history</code></summary>
+<p>List the institution's earlier subdomains, the ones later replaced. Call it to show the subdomain change history.</p>
+
+<h4>Request</h4>
+<table>
+  <thead><tr><th>Environment</th><th>URL</th></tr></thead>
+  <tbody>
+    <tr><td>Testing</td><td><code>GET https://api-vweb.vidyaone.com/test/admin/domain/sub/history?product={product}</code></td></tr>
+    <tr><td>Production</td><td><code>GET https://api-vweb.vidyaone.com/admin/domain/sub/history?product={product}</code></td></tr>
+  </tbody>
+</table>
+
+<h4>Sample request</h4>
+<pre><code>GET /domain/sub/history?product=vweb
+    &amp;pageNumber=1   // optional, integer, default 1, must be &gt; 0
+    &amp;pageSize=50    // optional, integer, default 50, 1–100</code></pre>
+
+<h4>Response — <span class="status-ok">200 OK</span></h4>
+<pre><code>{
+  "success": true,
+  "message": null,
+  "errors": null,
+  "data": {
+    "records": [
+      {
+        "subDomainHistoryId": 1,
+        "subDomain": "oldschool",
+        "creatorUserId": 12,
+        "liveAt": null,
+        "liveStatus": null,
+        "createdAt": "2026-11-30T09:22:50+00:00"
+      }
+    ],
+    "metaData": {
+      "totalCount": 1,
+      "pageSize": 50,
+      "currentPage": 1,
+      "totalPages": 1,
+      "hasNext": false,
+      "hasPrevious": false
+    }
+  }
+}</code></pre>
+<p class="small"><code>createdAt</code> is when the value was replaced. <code>liveAt</code> and <code>liveStatus</code> are the values it had at that time. Ordered by <code>createdAt</code>, newest first. The current subdomain is not included (see <a href="#get-domain-status">GET /domain/status</a>). <code>records</code> is <code>[]</code> when there is no history. A <code>pageNumber</code> past the last page returns the last page.</p>
+
+<h4>Error responses</h4>
+<table>
+  <thead><tr><th>Status</th><th><code>code</code></th><th>Cause</th></tr></thead>
+  <tbody>
+    <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td><code>pageNumber</code> is not &gt; 0, <code>pageSize</code> is not 1–100, or institution not resolved.</td></tr>
+    <tr><td class="status-err">400</td><td><code>REQUIRED_FIELD</code></td><td><code>product</code> missing.</td></tr>
+    <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required.</td></tr>
+  </tbody>
+</table>
+</details>
+
+<details id="get-domain-custom-history">
+<summary><span class="method">GET</span> <code>/domain/custom/history</code></summary>
+<p>List the institution's earlier custom domains, the ones later replaced. Call it to show the custom domain change history.</p>
+
+<h4>Request</h4>
+<table>
+  <thead><tr><th>Environment</th><th>URL</th></tr></thead>
+  <tbody>
+    <tr><td>Testing</td><td><code>GET https://api-vweb.vidyaone.com/test/admin/domain/custom/history?product={product}</code></td></tr>
+    <tr><td>Production</td><td><code>GET https://api-vweb.vidyaone.com/admin/domain/custom/history?product={product}</code></td></tr>
+  </tbody>
+</table>
+
+<h4>Sample request</h4>
+<pre><code>GET /domain/custom/history?product=vweb
+    &amp;pageNumber=1   // optional, integer, default 1, must be &gt; 0
+    &amp;pageSize=50    // optional, integer, default 50, 1–100</code></pre>
+
+<h4>Response — <span class="status-ok">200 OK</span></h4>
+<pre><code>{
+  "success": true,
+  "message": null,
+  "errors": null,
+  "data": {
+    "records": [
+      {
+        "customDomainHistoryId": 1,
+        "domainName": "oldschool.com",
+        "creatorUserId": 12,
+        "liveAt": null,
+        "liveStatus": null,
+        "createdAt": "2026-11-30T09:22:50+00:00"
+      }
+    ],
+    "metaData": {
+      "totalCount": 1,
+      "pageSize": 50,
+      "currentPage": 1,
+      "totalPages": 1,
+      "hasNext": false,
+      "hasPrevious": false
+    }
+  }
+}</code></pre>
+<p class="small">Same rules as <a href="#get-domain-sub-history">GET /domain/sub/history</a>: <code>createdAt</code> is when the value was replaced, records are newest first, and the current custom domain is not included.</p>
+
+<h4>Error responses</h4>
+<p class="small">Same as <a href="#get-domain-sub-history">GET /domain/sub/history</a>.</p>
 </details>
 </section>
 
@@ -671,6 +962,250 @@
 </details>
 </section>
 
+<!-- ================================================================= TEMPLATE -->
+<section id="template">
+<h2>Template</h2>
+<p>The institution's website template. An institution has one current template. Applying a different one moves the current one to history.</p>
+
+<details id="get-template">
+<summary><span class="method">GET</span> <code>/template</code></summary>
+<p>Get the institution's current template. Call it to show which template is applied.</p>
+
+<h4>Request</h4>
+<table>
+  <thead><tr><th>Environment</th><th>URL</th></tr></thead>
+  <tbody>
+    <tr><td>Testing</td><td><code>GET https://api-vweb.vidyaone.com/test/admin/template?product={product}</code></td></tr>
+    <tr><td>Production</td><td><code>GET https://api-vweb.vidyaone.com/admin/template?product={product}</code></td></tr>
+  </tbody>
+</table>
+
+<h4>Sample request</h4>
+<pre><code>GET /template?product=vweb</code></pre>
+
+<h4>Response — <span class="status-ok">200 OK</span></h4>
+<pre><code>{
+  "success": true,
+  "message": null,
+  "errors": null,
+  "data": {
+    "saasTemplateId": 1,
+    "templateId": 1,
+    "templateCode": "solis_classic_fire_bolt",
+    "templateName": "Solis Classic Fire Bolt",
+    "templateDescription": null,
+    "templateWebsite": "https://vidyaone.com",
+    "templateLive": "https://scl-1.vidyaone.com/",
+    "productCode": "vweb",
+    "productName": null,
+    "templatePrice": 0,
+    "isPaid": false,
+    "planType": "Free",
+    "activationAt": "2026-11-30T09:22:50+00:00",
+    "publishedAt": null,
+    "publishStatus": "Draft"
+  }
+}</code></pre>
+<p class="small"><code>data</code> is <code>null</code> (with <code>success: true</code>) when no template has been applied yet. <code>planType</code> is <code>Paid</code> or <code>Free</code>, computed by the server. A newly applied template has <code>publishStatus: "Draft"</code> and <code>publishedAt: null</code>.</p>
+
+<h4>Error responses</h4>
+<table>
+  <thead><tr><th>Status</th><th><code>code</code></th><th>Cause</th></tr></thead>
+  <tbody>
+    <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td>Institution not resolved.</td></tr>
+    <tr><td class="status-err">400</td><td><code>REQUIRED_FIELD</code></td><td><code>product</code> missing.</td></tr>
+    <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required.</td></tr>
+  </tbody>
+</table>
+</details>
+
+<details id="get-template-history">
+<summary><span class="method">GET</span> <code>/template/history</code></summary>
+<p>List the institution's earlier templates, the ones later replaced. Can be filtered by plan type and name. Call it to show the template change history.</p>
+
+<h4>Request</h4>
+<table>
+  <thead><tr><th>Environment</th><th>URL</th></tr></thead>
+  <tbody>
+    <tr><td>Testing</td><td><code>GET https://api-vweb.vidyaone.com/test/admin/template/history?product={product}</code></td></tr>
+    <tr><td>Production</td><td><code>GET https://api-vweb.vidyaone.com/admin/template/history?product={product}</code></td></tr>
+  </tbody>
+</table>
+
+<h4>Sample request</h4>
+<pre><code>GET /template/history?product=vweb
+    &amp;planType=Free        // optional, enum: Paid | Free (name, or number 1 | 3) — Trial is refused; omit for all
+    &amp;templateName=Solis   // optional, string, max 100 chars — case-insensitive partial match on the template name
+    &amp;pageNumber=1         // optional, integer, default 1, must be &gt; 0
+    &amp;pageSize=50          // optional, integer, default 50, 1–100</code></pre>
+
+<h4>Response — <span class="status-ok">200 OK</span></h4>
+<pre><code>{
+  "success": true,
+  "message": null,
+  "errors": null,
+  "data": {
+    "records": [
+      {
+        "saasTemplateHistoryId": 1,
+        "templateId": 1,
+        "templateCode": "solis_classic_fire_bolt",
+        "templateName": "Solis Classic Fire Bolt",
+        "templateDescription": null,
+        "templateWebsite": "https://vidyaone.com",
+        "templateLive": "https://scl-1.vidyaone.com/",
+        "productCode": "vweb",
+        "productName": null,
+        "templatePrice": 0,
+        "isPaid": false,
+        "planType": "Free",
+        "activationAt": "2026-11-30T09:22:50+00:00",
+        "publishedAt": null,
+        "publishStatus": "Draft",
+        "createdAt": "2026-12-01T05:10:00+00:00"
+      }
+    ],
+    "metaData": {
+      "totalCount": 1,
+      "pageSize": 50,
+      "currentPage": 1,
+      "totalPages": 1,
+      "hasNext": false,
+      "hasPrevious": false
+    }
+  }
+}</code></pre>
+<p class="small"><code>createdAt</code> is when the template was replaced. <code>activationAt</code>, <code>publishedAt</code> and <code>publishStatus</code> are the values it had at that time. Ordered by <code>createdAt</code>, newest first. The current template is not included (see <a href="#get-template">GET /template</a>). <code>records</code> is <code>[]</code> when nothing matches. A <code>pageNumber</code> past the last page returns the last page.</p>
+
+<h4>Error responses</h4>
+<table>
+  <thead><tr><th>Status</th><th><code>code</code></th><th>Cause</th></tr></thead>
+  <tbody>
+    <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td><code>planType</code> is not <code>Paid</code> or <code>Free</code>, <code>templateName</code> is longer than 100 chars, <code>pageNumber</code> is not &gt; 0, <code>pageSize</code> is not 1–100, or institution not resolved.</td></tr>
+    <tr><td class="status-err">400</td><td><code>REQUIRED_FIELD</code></td><td><code>product</code> missing.</td></tr>
+    <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required.</td></tr>
+  </tbody>
+</table>
+</details>
+
+<details id="get-template-paid">
+<summary><span class="method">GET</span> <code>/template/paid</code></summary>
+<p>List the templates the institution has purchased. Can be filtered by name. Call it to show which paid templates can be applied.</p>
+
+<h4>Request</h4>
+<table>
+  <thead><tr><th>Environment</th><th>URL</th></tr></thead>
+  <tbody>
+    <tr><td>Testing</td><td><code>GET https://api-vweb.vidyaone.com/test/admin/template/paid?product={product}</code></td></tr>
+    <tr><td>Production</td><td><code>GET https://api-vweb.vidyaone.com/admin/template/paid?product={product}</code></td></tr>
+  </tbody>
+</table>
+
+<h4>Sample request</h4>
+<pre><code>GET /template/paid?product=vweb
+    &amp;templateName=Solis   // optional, string, max 100 chars — case-insensitive partial match on the template name
+    &amp;pageNumber=1         // optional, integer, default 1, must be &gt; 0
+    &amp;pageSize=50          // optional, integer, default 50, 1–100</code></pre>
+
+<h4>Response — <span class="status-ok">200 OK</span></h4>
+<pre><code>{
+  "success": true,
+  "message": null,
+  "errors": null,
+  "data": {
+    "records": [
+      {
+        "saasTemplatePaidId": 1,
+        "templateId": 24,
+        "templateCode": "solis_premium_slate_white",
+        "templateName": "Solis Premium Slate White",
+        "templateDescription": null,
+        "templateWebsite": "https://vidyaone.com",
+        "templateLive": "https://scl-24.vidyaone.com/",
+        "productCode": "vweb",
+        "productName": null,
+        "templatePrice": null,
+        "orderId": 1001,
+        "createdAt": "2026-11-30T09:22:50+00:00"
+      }
+    ],
+    "metaData": {
+      "totalCount": 1,
+      "pageSize": 50,
+      "currentPage": 1,
+      "totalPages": 1,
+      "hasNext": false,
+      "hasPrevious": false
+    }
+  }
+}</code></pre>
+<p class="small"><code>createdAt</code> is when the purchase was first recorded. Ordered by <code>createdAt</code>, newest first. <code>records</code> is <code>[]</code> when nothing matches. A <code>pageNumber</code> past the last page returns the last page.</p>
+
+<h4>Error responses</h4>
+<table>
+  <thead><tr><th>Status</th><th><code>code</code></th><th>Cause</th></tr></thead>
+  <tbody>
+    <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td><code>templateName</code> is longer than 100 chars, <code>pageNumber</code> is not &gt; 0, <code>pageSize</code> is not 1–100, or institution not resolved.</td></tr>
+    <tr><td class="status-err">400</td><td><code>REQUIRED_FIELD</code></td><td><code>product</code> missing.</td></tr>
+    <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required.</td></tr>
+  </tbody>
+</table>
+</details>
+
+<details id="post-template">
+<summary><span class="method">POST</span> <code>/template</code></summary>
+<p>Apply a catalog template as the institution's current template. A free template applies directly; a paid one only after it has been purchased. Call it when the customer picks a template.</p>
+
+<h4>Request</h4>
+<table>
+  <thead><tr><th>Environment</th><th>URL</th></tr></thead>
+  <tbody>
+    <tr><td>Testing</td><td><code>POST https://api-vweb.vidyaone.com/test/admin/template?product={product}</code></td></tr>
+    <tr><td>Production</td><td><code>POST https://api-vweb.vidyaone.com/admin/template?product={product}</code></td></tr>
+  </tbody>
+</table>
+<p class="small">Headers: <code>Content-Type: application/json</code>, <code>Idempotency-Key</code>.</p>
+
+<h4>Sample request</h4>
+<pre><code>POST /template?product=vweb</code></pre>
+<pre><code>{
+  "postDTO": {                                // required object
+    "templateCode": "solis_classic_fire_bolt" // required, string, non-empty, max 50 chars — trimmed, matched case-insensitively
+  }
+}</code></pre>
+
+<h4>Behaviour</h4>
+<ul class="tight">
+  <li><code>templateCode</code> must be an active catalog template of the calling <code>product</code>. A <code>test-</code> prefix on the product is ignored for this match.</li>
+  <li>A paid template must already be purchased for this institution (see <a href="#get-template-paid">GET /template/paid</a>).</li>
+  <li>Sending the current template changes nothing and returns <span class="status-ok">200 OK</span>.</li>
+  <li>Otherwise the current template moves to <a href="#get-template-history">GET /template/history</a>. The new one starts with <code>activationAt</code> = now, <code>publishStatus: "Draft"</code> and <code>publishedAt: null</code>.</li>
+  <li>Every successful call marks the template onboarding step complete (<a href="#get-onboard-template">GET /onboard/template</a>), even when nothing changed.</li>
+</ul>
+
+<h4>Response — <span class="status-ok">200 OK</span></h4>
+<pre><code>{ "success": true, "message": null, "errors": null, "data": true }</code></pre>
+
+<h4>Error responses</h4>
+<table>
+  <thead><tr><th>Status</th><th><code>code</code></th><th>Cause</th></tr></thead>
+  <tbody>
+    <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing or malformed, <code>postDTO</code> missing, <code>postDTO.templateCode</code> empty or longer than 50 chars, or institution not resolved.</td></tr>
+    <tr><td class="status-err">400</td><td><code>INVALID_INPUT</code></td><td>A submitted value fails a database check constraint.</td></tr>
+    <tr><td class="status-err">400</td><td><code>REQUIRED_FIELD</code></td><td><code>product</code> missing, or a required database column was left null.</td></tr>
+    <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required.</td></tr>
+    <tr><td class="status-err">404</td><td><code>RECORD_NOT_FOUND</code></td><td><code>templateCode</code> is not a recognized template for the calling <code>product</code>, or the template is paid and has not been purchased.</td></tr>
+    <tr><td class="status-err">409</td><td><code>DUPLICATE_RECORD</code></td><td>Unique-constraint conflict on save.</td></tr>
+    <tr><td class="status-err">409</td><td><code>FOREIGN_KEY_VIOLATION</code></td><td>A referenced record does not exist.</td></tr>
+  </tbody>
+</table>
+<p class="note"><strong>Idempotency.</strong> Sending the same <code>Idempotency-Key</code> and body again returns <span class="status-ok">200 OK</span> <code>data: true</code>. The template is already current, so the repeat changes nothing, adds no history row and fires no event.</p>
+<p class="note"><strong>Side effect.</strong> When the template changes, the site is flagged as having unpublished changes. If that fails, the request still returns <span class="status-ok">200 OK</span>.</p>
+<h4>Events</h4>
+<p>Fires <code>TEMPLATE_STATUS_UPDATED</code> after the save, only when the template actually changed.</p>
+</details>
+</section>
+
 <!-- ================================================================= ONBOARD -->
 <section id="onboard">
 <h2>Onboard</h2>
@@ -694,7 +1229,7 @@
 
 <h4>Response — <span class="status-ok">200 OK</span></h4>
 <pre><code>{ "success": true, "message": null, "errors": null, "data": { "isSetupDomain": false } }</code></pre>
-<p class="small">Returns <code>isSetupDomain: false</code> — not a <span class="status-err">404</span> — when the institution has no onboarding record yet. No route in this guide sets this flag.</p>
+<p class="small">Returns <code>isSetupDomain: false</code> — not a <span class="status-err">404</span> — when the institution has no onboarding record yet. Becomes <code>true</code> on any successful <a href="#post-domain-sub">POST /domain/sub</a> or <a href="#post-domain-custom">POST /domain/custom</a>.</p>
 
 <h4>Error responses</h4>
 <table>
@@ -749,7 +1284,7 @@
 
 <h4>Response — <span class="status-ok">200 OK</span></h4>
 <pre><code>{ "success": true, "message": null, "errors": null, "data": { "isSetupTemplate": true } }</code></pre>
-<p class="small">Returns <code>isSetupTemplate: false</code> — not a <span class="status-err">404</span> — when the institution has no onboarding record yet. Becomes <code>true</code> when a template is applied.</p>
+<p class="small">Returns <code>isSetupTemplate: false</code> — not a <span class="status-err">404</span> — when the institution has no onboarding record yet. Becomes <code>true</code> on any successful <a href="#post-template">POST /template</a>.</p>
 
 <h4>Error responses</h4>
 <p class="small">Same as <a href="#get-onboard-domain">GET /onboard/domain</a>.</p>

@@ -84,6 +84,163 @@
       ]
     },
     {
+      "name": "Domain",
+      "item": [
+        {
+          "name": "Get domain status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}domain/status?product={{product}}",
+              "host": [
+                "{{baseUrl}}domain/status"
+              ],
+              "query": [
+                {
+                  "key": "product",
+                  "value": "{{product}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Save subdomain",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}domain/sub?product={{product}}",
+              "host": [
+                "{{baseUrl}}domain/sub"
+              ],
+              "query": [
+                {
+                  "key": "product",
+                  "value": "{{product}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"postDTO\": {\n    \"subDomain\": \"myschool\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Save custom domain",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}domain/custom?product={{product}}",
+              "host": [
+                "{{baseUrl}}domain/custom"
+              ],
+              "query": [
+                {
+                  "key": "product",
+                  "value": "{{product}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"postDTO\": {\n    \"domainName\": \"myschool.com\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List subdomain history",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}domain/sub/history?product={{product}}&pageNumber=1&pageSize=50",
+              "host": [
+                "{{baseUrl}}domain/sub/history"
+              ],
+              "query": [
+                {
+                  "key": "product",
+                  "value": "{{product}}"
+                },
+                {
+                  "key": "pageNumber",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "50"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List custom domain history",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}domain/custom/history?product={{product}}&pageNumber=1&pageSize=50",
+              "host": [
+                "{{baseUrl}}domain/custom/history"
+              ],
+              "query": [
+                {
+                  "key": "product",
+                  "value": "{{product}}"
+                },
+                {
+                  "key": "pageNumber",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "50"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "Module",
       "item": [
         {
@@ -294,6 +451,137 @@
             "body": {
               "mode": "raw",
               "raw": "[\n  {\n    \"pageName\": \"data_home\",\n    \"moduleName\": \"data_home\",\n    \"websiteDisplay\": true\n  },\n  {\n    \"pageName\": \"data_school_info\",\n    \"moduleName\": \"data_school_info\",\n    \"websiteDisplay\": true\n  }\n]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Template",
+      "item": [
+        {
+          "name": "Get current template",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}template?product={{product}}",
+              "host": [
+                "{{baseUrl}}template"
+              ],
+              "query": [
+                {
+                  "key": "product",
+                  "value": "{{product}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List template history",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}template/history?product={{product}}&planType=Free&templateName=Solis&pageNumber=1&pageSize=50",
+              "host": [
+                "{{baseUrl}}template/history"
+              ],
+              "query": [
+                {
+                  "key": "product",
+                  "value": "{{product}}"
+                },
+                {
+                  "key": "planType",
+                  "value": "Free"
+                },
+                {
+                  "key": "templateName",
+                  "value": "Solis"
+                },
+                {
+                  "key": "pageNumber",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "50"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List paid templates",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}template/paid?product={{product}}&templateName=Solis&pageNumber=1&pageSize=50",
+              "host": [
+                "{{baseUrl}}template/paid"
+              ],
+              "query": [
+                {
+                  "key": "product",
+                  "value": "{{product}}"
+                },
+                {
+                  "key": "templateName",
+                  "value": "Solis"
+                },
+                {
+                  "key": "pageNumber",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "50"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Apply template",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}template?product={{product}}",
+              "host": [
+                "{{baseUrl}}template"
+              ],
+              "query": [
+                {
+                  "key": "product",
+                  "value": "{{product}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"postDTO\": {\n    \"templateCode\": \"solis_classic_fire_bolt\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
