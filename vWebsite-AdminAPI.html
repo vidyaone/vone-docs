@@ -91,6 +91,7 @@
       <li><a href="#get-domain-status"><code>GET /domain/status</code></a></li>
       <li><a href="#post-domain-sub"><code>POST /domain/sub</code></a></li>
       <li><a href="#post-domain-custom"><code>POST /domain/custom</code></a></li>
+      <li><a href="#delete-domain-custom"><code>DELETE /domain/custom</code></a></li>
       <li><a href="#get-domain-sub-history"><code>GET /domain/sub/history</code></a></li>
       <li><a href="#get-domain-custom-history"><code>GET /domain/custom/history</code></a></li>
     </ul>
@@ -179,7 +180,7 @@
   <thead><tr><th>Header</th><th>Required</th><th>Notes</th></tr></thead>
   <tbody>
     <tr><td><code>Content-Type: application/json</code></td><td class="req">writes only</td><td>Required on any request that carries a body.</td></tr>
-    <tr><td><code>Idempotency-Key</code></td><td class="req">mutating requests</td><td>A UUID the caller generates per request. Required on every <code>POST</code> and <code>PUT</code> below. See the Idempotency line under each endpoint for what happens if you resend the same key/body.</td></tr>
+    <tr><td><code>Idempotency-Key</code></td><td class="req">mutating requests</td><td>A UUID the caller generates per request. Required on every <code>POST</code>, <code>PUT</code> and <code>DELETE</code> below. See the Idempotency line under each endpoint for what happens if you resend the same key/body.</td></tr>
   </tbody>
 </table>
 
@@ -216,17 +217,19 @@
   <tbody>
     <tr><td class="status-ok">200</td><td>—</td><td>Success.</td></tr>
     <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td>A request field fails validation (e.g. empty required string, institution not resolved), the body is malformed, or a required body field is missing.</td></tr>
-    <tr><td class="status-err">400</td><td><code>INVALID_INPUT</code></td><td>The request is rejected after validation — a bad file name, JSON that is too deep or too large, a plugin that is already purchased (<a href="#post-plugin">POST /plugin</a>), or a value that fails a database check.</td></tr>
+    <tr><td class="status-err">400</td><td><code>INVALID_INPUT</code></td><td>The request is rejected after validation — a bad file name, JSON that is too deep or too large, or a value that fails a database check.</td></tr>
     <tr><td class="status-err">400</td><td><code>REQUIRED_FIELD</code></td><td><code>product</code> is missing from the query string.</td></tr>
     <tr><td class="status-err">400</td><td><code>LIMIT_EXCEEDED</code></td><td>Saving modules would raise the number of modules with <code>websiteDisplay: true</code> above the institution's plan limit (<a href="#post-module">POST /module</a>), or the plan's domain change limit is reached (<a href="#post-domain-sub">POST /domain/sub</a>, <a href="#post-domain-custom">POST /domain/custom</a>).</td></tr>
     <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required — missing or invalid session.</td></tr>
     <tr><td class="status-err">403</td><td><code>FORBIDDEN</code></td><td>The request targets something the caller may not change — e.g. a system-generated file on <a href="#post-data">POST /data</a>, or a custom domain the plan doesn't allow (<a href="#post-domain-custom">POST /domain/custom</a>).</td></tr>
     <tr><td class="status-err">403</td><td><code>EXPIRED</code></td><td>The plugin's trial or plan has expired (<a href="#post-plugin">POST /plugin</a>, <a href="#put-plugin-websitedisplay">PUT /plugin/websitedisplay</a>).</td></tr>
-    <tr><td class="status-err">404</td><td><code>RECORD_NOT_FOUND</code></td><td>The requested file, module, page, plan or institution does not exist; a submitted module/page name (or pairing) is not in the lookup catalog (<a href="#get-module-list-pages">GET /module/list-pages</a>); a <code>pluginCode</code> is not a recognized plugin for the calling product, or a paid plugin has no trial (<a href="#post-plugin">POST /plugin</a>); a <code>templateCode</code> is not a recognized template for the calling product, or a paid template has not been purchased (<a href="#post-template">POST /template</a>); or the plugin has not been added for this institution (<a href="#put-plugin-websitedisplay">PUT /plugin/websitedisplay</a>). Not used by <a href="#onboard">Onboard</a> — those routes return <code>false</code> instead.</td></tr>
+    <tr><td class="status-err">404</td><td><code>RECORD_NOT_FOUND</code></td><td>The requested file, module, page, plan or institution does not exist; a submitted module/page name (or pairing) is not in the lookup catalog (<a href="#get-module-list-pages">GET /module/list-pages</a>); a <code>pluginCode</code> is not a recognized plugin for the calling product, or a paid plugin has no trial (<a href="#post-plugin">POST /plugin</a>); a <code>templateCode</code> is not a recognized template for the calling product, or a paid template has not been purchased (<a href="#post-template">POST /template</a>); the plugin has not been added for this institution (<a href="#put-plugin-websitedisplay">PUT /plugin/websitedisplay</a>); or the institution has no custom domain to delete (<a href="#delete-domain-custom">DELETE /domain/custom</a>). Not used by <a href="#onboard">Onboard</a> — those routes return <code>false</code> instead.</td></tr>
+    <tr><td class="status-err">404</td><td><code>ROUTE_NOT_FOUND</code></td><td>No route matches the URL.</td></tr>
+    <tr><td class="status-err">405</td><td><code>METHOD_NOT_ALLOWED</code></td><td>The route exists but not for this HTTP method.</td></tr>
     <tr><td class="status-err">409</td><td><code>DUPLICATE_RECORD</code></td><td>Unique-constraint conflict — e.g. a subdomain or custom domain that belongs to another institution (<a href="#post-domain-sub">POST /domain/sub</a>, <a href="#post-domain-custom">POST /domain/custom</a>).</td></tr>
     <tr><td class="status-err">409</td><td><code>FOREIGN_KEY_VIOLATION</code></td><td>A referenced record (e.g. the institution) does not exist.</td></tr>
-    <tr><td class="status-err">409</td><td><code>INVALID_STATE</code></td><td>A page is being saved with <code>websiteDisplay: true</code> while its module is disabled or not saved (<a href="#post-page">POST /page</a>).</td></tr>
-    <tr><td class="status-err">499</td><td>—</td><td>Client disconnected mid-request. No body.</td></tr>
+    <tr><td class="status-err">409</td><td><code>INVALID_STATE</code></td><td>A page is being saved with <code>websiteDisplay: true</code> while its module is disabled or not saved (<a href="#post-page">POST /page</a>); a subdomain is being set while a custom domain is live (<a href="#post-domain-sub">POST /domain/sub</a>); or the plugin is already purchased (<a href="#post-plugin">POST /plugin</a>).</td></tr>
+    <tr><td class="status-err">499</td><td><code>REQUEST_CANCELLED</code></td><td>Client disconnected mid-request.</td></tr>
     <tr><td class="status-err">502</td><td><code>EXTERNAL_SERVICE_ERROR</code></td><td>The file storage backend failed in a way the caller did nothing to cause (access denied, a read or write failure, or no answer within 10 seconds).</td></tr>
     <tr><td class="status-err">500</td><td><code>INTERNAL_ERROR</code></td><td>Unhandled failure. Message is generic in Production.</td></tr>
   </tbody>
@@ -353,7 +356,7 @@
 <!-- ================================================================= DOMAIN -->
 <section id="domain">
 <h2>Domain</h2>
-<p>The institution's website address — one subdomain and, when the plan allows it, one custom domain. When both are set, the custom domain is the current one. Saving a new value moves the old one to that type's history.</p>
+<p>The institution's website address — one subdomain and, when the plan allows it, one custom domain. When both are set, the custom domain is the current one. Saving a new value, or deleting the custom domain, moves the old one to that type's history.</p>
 
 <details id="get-domain-status">
 <summary><span class="method">GET</span> <code>/domain/status</code></summary>
@@ -382,11 +385,11 @@
     "customDomainAllow": true,
     "domainName": "myschool.com",
     "liveAt": null,
-    "liveStatus": null,
+    "liveStatus": "Requested",
     "isCustomDomain": true
   }
 }</code></pre>
-<p class="small"><code>freeDomain</code>, <code>domainChangeLimit</code> and <code>customDomainAllow</code> come from the institution's current plan and may be <code>null</code>. <code>domainName</code>, <code>liveAt</code> and <code>liveStatus</code> describe the live custom domain if there is one (<code>isCustomDomain: true</code>), otherwise the live subdomain (<code>isCustomDomain: false</code>). With neither set, all three are <code>null</code> and <code>isCustomDomain</code> is <code>false</code>.</p>
+<p class="small"><code>freeDomain</code>, <code>domainChangeLimit</code> and <code>customDomainAllow</code> come from the institution's current plan and may be <code>null</code>. <code>domainName</code>, <code>liveAt</code> and <code>liveStatus</code> describe the live custom domain if there is one (<code>isCustomDomain: true</code>), otherwise the live subdomain (<code>isCustomDomain: false</code>). For a subdomain, <code>domainName</code> is the full host name (e.g. <code>myschool.edusite.in</code>). <code>liveStatus</code> is <code>Live</code> for a subdomain and <code>Requested</code> for a newly saved custom domain. With neither set, all three are <code>null</code> and <code>isCustomDomain</code> is <code>false</code>.</p>
 
 <h4>Error responses</h4>
 <table>
@@ -425,10 +428,11 @@
 <h4>Behaviour</h4>
 <ul class="tight">
   <li>Before validation, the value is trimmed and lowercased. Any scheme (<code>https://</code>), <code>user@</code>, path, query, port and trailing dot are dropped, and only the first label is kept (<code>"MySchool.vidyaone.com"</code> → <code>"myschool"</code>). The cleaned value is what gets saved. Inner spaces or underscores are rejected, not removed.</li>
+  <li>Refused while the institution has a live custom domain — delete it first with <a href="#delete-domain-custom">DELETE /domain/custom</a>.</li>
   <li>Sending the institution's current subdomain changes nothing and returns <span class="status-ok">200 OK</span>.</li>
   <li>A subdomain used by another institution (now or earlier) is refused.</li>
-  <li>Every save that sets a new subdomain counts towards the plan's <code>domainChangeLimit</code>, including the first save. Once the institution has made that many, further changes are refused. A plan with no limit allows no saves.</li>
-  <li>The previous subdomain moves to <a href="#get-domain-sub-history">GET /domain/sub/history</a>. The new subdomain starts with <code>liveAt</code> and <code>liveStatus</code> as <code>null</code>.</li>
+  <li>Each distinct subdomain name the institution has used counts towards the plan's <code>domainChangeLimit</code>, including the first save. Going back to a name used before doesn't count again. Once the institution has used that many names, a new name is refused. A plan with no limit allows no saves.</li>
+  <li>The previous subdomain moves to <a href="#get-domain-sub-history">GET /domain/sub/history</a>. The new subdomain is live at once: <code>liveStatus: "Live"</code>, <code>liveAt</code> = now.</li>
   <li>Every successful call marks the domain onboarding step complete (<a href="#get-onboard-domain">GET /onboard/domain</a>), even when nothing changed.</li>
 </ul>
 
@@ -446,11 +450,12 @@
     <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required.</td></tr>
     <tr><td class="status-err">404</td><td><code>RECORD_NOT_FOUND</code></td><td>The institution has no plan, or the plan does not exist.</td></tr>
     <tr><td class="status-err">409</td><td><code>DUPLICATE_RECORD</code></td><td>The subdomain belongs to another institution.</td></tr>
+    <tr><td class="status-err">409</td><td><code>INVALID_STATE</code></td><td>The institution has a live custom domain. Delete it before setting a subdomain.</td></tr>
     <tr><td class="status-err">409</td><td><code>FOREIGN_KEY_VIOLATION</code></td><td>A referenced record does not exist.</td></tr>
   </tbody>
 </table>
 <p class="note"><strong>Idempotency.</strong> Sending the same <code>Idempotency-Key</code> and body again returns <span class="status-ok">200 OK</span> <code>data: true</code>. The value is already current, so the repeat changes nothing, doesn't count towards the limit and fires no event.</p>
-<p class="note"><strong>Side effect.</strong> When the subdomain changes, the site is flagged as having unpublished changes. If that fails, the request still returns <span class="status-ok">200 OK</span>.</p>
+<p class="note"><strong>Side effect.</strong> When the subdomain changes, the site is flagged as having unpublished changes.</p>
 <h4>Events</h4>
 <p>Fires <code>DOMAIN_SUB_UPDATED</code> after the save, only when the subdomain actually changed.</p>
 </details>
@@ -485,8 +490,8 @@
   <li>Allowed only when the plan's <code>customDomainAllow</code> is <code>true</code>.</li>
   <li>Sending the institution's current custom domain changes nothing and returns <span class="status-ok">200 OK</span>.</li>
   <li>A domain used by another institution (now or earlier) is refused.</li>
-  <li>Every save that sets a new custom domain counts towards the plan's <code>domainChangeLimit</code>, including the first save. This count is separate from the subdomain count. Once the institution has made that many, further changes are refused. A plan with no limit allows no saves.</li>
-  <li>The previous custom domain moves to <a href="#get-domain-custom-history">GET /domain/custom/history</a>. The new custom domain starts with <code>liveAt</code> and <code>liveStatus</code> as <code>null</code>.</li>
+  <li>Each distinct custom domain name the institution has used counts towards the plan's <code>domainChangeLimit</code>, including the first save. Going back to a name used before doesn't count again. This count is separate from the subdomain count. Once the institution has used that many names, a new name is refused. A plan with no limit allows no saves.</li>
+  <li>The previous custom domain moves to <a href="#get-domain-custom-history">GET /domain/custom/history</a>. The new custom domain becomes the current domain at once, with <code>liveStatus: "Requested"</code> and <code>liveAt: null</code>.</li>
   <li>Every successful call marks the domain onboarding step complete (<a href="#get-onboard-domain">GET /onboard/domain</a>), even when nothing changed.</li>
 </ul>
 
@@ -509,14 +514,61 @@
   </tbody>
 </table>
 <p class="note"><strong>Idempotency.</strong> Sending the same <code>Idempotency-Key</code> and body again returns <span class="status-ok">200 OK</span> <code>data: true</code>. The value is already current, so the repeat changes nothing, doesn't count towards the limit and fires no event.</p>
-<p class="note"><strong>Side effect.</strong> When the custom domain changes, the site is flagged as having unpublished changes. If that fails, the request still returns <span class="status-ok">200 OK</span>.</p>
+<p class="note"><strong>Side effect.</strong> When the custom domain changes, the site is flagged as having unpublished changes.</p>
 <h4>Events</h4>
 <p>Fires <code>DOMAIN_CUSTOM_UPDATED</code> after the save, only when the custom domain actually changed.</p>
 </details>
 
+<details id="delete-domain-custom">
+<summary><span class="method">DELETE</span> <code>/domain/custom</code></summary>
+<p>Delete the institution's custom domain. The site falls back to the subdomain. Call it when the customer removes their own domain name.</p>
+
+<h4>Request</h4>
+<table>
+  <thead><tr><th>Environment</th><th>URL</th></tr></thead>
+  <tbody>
+    <tr><td>Testing</td><td><code>DELETE https://api-vweb.vidyaone.com/test/admin/domain/custom?product={product}</code></td></tr>
+    <tr><td>Production</td><td><code>DELETE https://api-vweb.vidyaone.com/admin/domain/custom?product={product}</code></td></tr>
+  </tbody>
+</table>
+<p class="small">Headers: <code>Idempotency-Key</code>. No body.</p>
+
+<h4>Sample request</h4>
+<pre><code>DELETE /domain/custom?product=vweb</code></pre>
+
+<h4>Behaviour</h4>
+<ul class="tight">
+  <li>Deletes the custom domain whether it is live or was turned off by a plan downgrade.</li>
+  <li>A live custom domain moves to <a href="#get-domain-custom-history">GET /domain/custom/history</a> with <code>reason: "Deleted"</code>. One already turned off by a downgrade is in history already and is not added again.</li>
+  <li>The subdomain becomes the current domain (see <a href="#get-domain-status">GET /domain/status</a>). With no subdomain, the institution has no domain and the domain onboarding step goes back to <code>false</code> (<a href="#get-onboard-domain">GET /onboard/domain</a>).</li>
+  <li>A later <a href="#post-domain-custom">POST /domain/custom</a> can set a custom domain again.</li>
+</ul>
+
+<h4>Response — <span class="status-ok">200 OK</span></h4>
+<pre><code>{ "success": true, "message": null, "errors": null, "data": true }</code></pre>
+
+<h4>Error responses</h4>
+<table>
+  <thead><tr><th>Status</th><th><code>code</code></th><th>Cause</th></tr></thead>
+  <tbody>
+    <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td>Institution or user not resolved.</td></tr>
+    <tr><td class="status-err">400</td><td><code>INVALID_INPUT</code></td><td>A value fails a database check constraint.</td></tr>
+    <tr><td class="status-err">400</td><td><code>REQUIRED_FIELD</code></td><td><code>product</code> missing, or a required database column was left null.</td></tr>
+    <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required.</td></tr>
+    <tr><td class="status-err">404</td><td><code>RECORD_NOT_FOUND</code></td><td>The institution has no custom domain, or it is already deleted.</td></tr>
+    <tr><td class="status-err">409</td><td><code>DUPLICATE_RECORD</code></td><td>Unique-constraint conflict on save.</td></tr>
+    <tr><td class="status-err">409</td><td><code>FOREIGN_KEY_VIOLATION</code></td><td>A referenced record does not exist.</td></tr>
+  </tbody>
+</table>
+<p class="note"><strong>Idempotency.</strong> Sending the same <code>Idempotency-Key</code> again returns <span class="status-err">404</span> <code>RECORD_NOT_FOUND</code>. The custom domain is already deleted, so nothing changes and no event fires.</p>
+<p class="note"><strong>Side effect.</strong> When a live custom domain is deleted, the site is flagged as having unpublished changes.</p>
+<h4>Events</h4>
+<p>Fires <code>DOMAIN_CUSTOM_UPDATED</code> after every successful delete.</p>
+</details>
+
 <details id="get-domain-sub-history">
 <summary><span class="method">GET</span> <code>/domain/sub/history</code></summary>
-<p>List the institution's earlier subdomains, the ones later replaced. Call it to show the subdomain change history.</p>
+<p>List the institution's earlier subdomains, the ones no longer current. Call it to show the subdomain change history.</p>
 
 <h4>Request</h4>
 <table>
@@ -543,8 +595,9 @@
         "subDomainHistoryId": 1,
         "subDomain": "oldschool",
         "creatorUserId": 12,
-        "liveAt": null,
-        "liveStatus": null,
+        "liveAt": "2026-11-20T08:00:00+00:00",
+        "liveStatus": "Live",
+        "reason": "Changed",
         "createdAt": "2026-11-30T09:22:50+00:00"
       }
     ],
@@ -558,7 +611,7 @@
     }
   }
 }</code></pre>
-<p class="small"><code>createdAt</code> is when the value was replaced. <code>liveAt</code> and <code>liveStatus</code> are the values it had at that time. Ordered by <code>createdAt</code>, newest first. The current subdomain is not included (see <a href="#get-domain-status">GET /domain/status</a>). <code>records</code> is <code>[]</code> when there is no history. A <code>pageNumber</code> past the last page returns the last page.</p>
+<p class="small"><code>createdAt</code> is when the value was archived. <code>reason</code> says why: <code>Changed</code> (replaced by a new value), <code>Deleted</code> or <code>Downgraded</code> (turned off by a plan downgrade); it may be <code>null</code> on older rows. <code>liveAt</code> and <code>liveStatus</code> are the values it had at that time. Ordered by <code>createdAt</code>, newest first. The current subdomain is not included (see <a href="#get-domain-status">GET /domain/status</a>). <code>records</code> is <code>[]</code> when there is no history. A <code>pageNumber</code> past the last page returns the last page.</p>
 
 <h4>Error responses</h4>
 <table>
@@ -573,7 +626,7 @@
 
 <details id="get-domain-custom-history">
 <summary><span class="method">GET</span> <code>/domain/custom/history</code></summary>
-<p>List the institution's earlier custom domains, the ones later replaced. Call it to show the custom domain change history.</p>
+<p>List the institution's earlier custom domains — replaced, deleted or turned off by a plan downgrade. Call it to show the custom domain change history.</p>
 
 <h4>Request</h4>
 <table>
@@ -601,7 +654,8 @@
         "domainName": "oldschool.com",
         "creatorUserId": 12,
         "liveAt": null,
-        "liveStatus": null,
+        "liveStatus": "Requested",
+        "reason": "Deleted",
         "createdAt": "2026-11-30T09:22:50+00:00"
       }
     ],
@@ -615,7 +669,7 @@
     }
   }
 }</code></pre>
-<p class="small">Same rules as <a href="#get-domain-sub-history">GET /domain/sub/history</a>: <code>createdAt</code> is when the value was replaced, records are newest first, and the current custom domain is not included.</p>
+<p class="small">Same rules as <a href="#get-domain-sub-history">GET /domain/sub/history</a>: <code>createdAt</code> is when the value was archived, <code>reason</code> is <code>Changed</code>, <code>Deleted</code> (<a href="#delete-domain-custom">DELETE /domain/custom</a>) or <code>Downgraded</code>, records are newest first, and the current custom domain is not included.</p>
 
 <h4>Error responses</h4>
 <p class="small">Same as <a href="#get-domain-sub-history">GET /domain/sub/history</a>.</p>
@@ -1002,11 +1056,10 @@
     "isPaid": false,
     "planType": "Free",
     "activationAt": "2026-11-30T09:22:50+00:00",
-    "publishedAt": null,
-    "publishStatus": "Draft"
+    "status": "Active"
   }
 }</code></pre>
-<p class="small"><code>data</code> is <code>null</code> (with <code>success: true</code>) when no template has been applied yet. <code>planType</code> is <code>Paid</code> or <code>Free</code>, computed by the server. A newly applied template has <code>publishStatus: "Draft"</code> and <code>publishedAt: null</code>.</p>
+<p class="small"><code>data</code> is <code>null</code> (with <code>success: true</code>) when no template has been applied yet. <code>planType</code> is <code>Paid</code> or <code>Free</code>, computed by the server. <code>status</code> is currently always <code>"Active"</code>.</p>
 
 <h4>Error responses</h4>
 <table>
@@ -1060,8 +1113,7 @@
         "isPaid": false,
         "planType": "Free",
         "activationAt": "2026-11-30T09:22:50+00:00",
-        "publishedAt": null,
-        "publishStatus": "Draft",
+        "reason": "Changed",
         "createdAt": "2026-12-01T05:10:00+00:00"
       }
     ],
@@ -1075,7 +1127,7 @@
     }
   }
 }</code></pre>
-<p class="small"><code>createdAt</code> is when the template was replaced. <code>activationAt</code>, <code>publishedAt</code> and <code>publishStatus</code> are the values it had at that time. Ordered by <code>createdAt</code>, newest first. The current template is not included (see <a href="#get-template">GET /template</a>). <code>records</code> is <code>[]</code> when nothing matches. A <code>pageNumber</code> past the last page returns the last page.</p>
+<p class="small"><code>createdAt</code> is when the template was replaced. <code>reason</code> is <code>Changed</code> (it may be <code>null</code> on older rows). <code>activationAt</code> is the value it had at that time. Ordered by <code>createdAt</code>, newest first. The current template is not included (see <a href="#get-template">GET /template</a>). <code>records</code> is <code>[]</code> when nothing matches. A <code>pageNumber</code> past the last page returns the last page.</p>
 
 <h4>Error responses</h4>
 <table>
@@ -1179,7 +1231,7 @@
   <li><code>templateCode</code> must be an active catalog template of the calling <code>product</code>. A <code>test-</code> prefix on the product is ignored for this match.</li>
   <li>A paid template must already be purchased for this institution (see <a href="#get-template-paid">GET /template/paid</a>).</li>
   <li>Sending the current template changes nothing and returns <span class="status-ok">200 OK</span>.</li>
-  <li>Otherwise the current template moves to <a href="#get-template-history">GET /template/history</a>. The new one starts with <code>activationAt</code> = now, <code>publishStatus: "Draft"</code> and <code>publishedAt: null</code>.</li>
+  <li>Otherwise the current template moves to <a href="#get-template-history">GET /template/history</a>. The new one starts with <code>activationAt</code> = now.</li>
   <li>Every successful call marks the template onboarding step complete (<a href="#get-onboard-template">GET /onboard/template</a>), even when nothing changed.</li>
 </ul>
 
@@ -1200,7 +1252,7 @@
   </tbody>
 </table>
 <p class="note"><strong>Idempotency.</strong> Sending the same <code>Idempotency-Key</code> and body again returns <span class="status-ok">200 OK</span> <code>data: true</code>. The template is already current, so the repeat changes nothing, adds no history row and fires no event.</p>
-<p class="note"><strong>Side effect.</strong> When the template changes, the site is flagged as having unpublished changes. If that fails, the request still returns <span class="status-ok">200 OK</span>.</p>
+<p class="note"><strong>Side effect.</strong> When the template changes, the site is flagged as having unpublished changes.</p>
 <h4>Events</h4>
 <p>Fires <code>TEMPLATE_STATUS_UPDATED</code> after the save, only when the template actually changed.</p>
 </details>
@@ -1229,7 +1281,7 @@
 
 <h4>Response — <span class="status-ok">200 OK</span></h4>
 <pre><code>{ "success": true, "message": null, "errors": null, "data": { "isSetupDomain": false } }</code></pre>
-<p class="small">Returns <code>isSetupDomain: false</code> — not a <span class="status-err">404</span> — when the institution has no onboarding record yet. Becomes <code>true</code> on any successful <a href="#post-domain-sub">POST /domain/sub</a> or <a href="#post-domain-custom">POST /domain/custom</a>.</p>
+<p class="small">Returns <code>isSetupDomain: false</code> — not a <span class="status-err">404</span> — when the institution has no onboarding record yet. Becomes <code>true</code> on any successful <a href="#post-domain-sub">POST /domain/sub</a> or <a href="#post-domain-custom">POST /domain/custom</a>. Goes back to <code>false</code> when the custom domain is deleted (<a href="#delete-domain-custom">DELETE /domain/custom</a>) or turned off by a plan downgrade and the institution has no subdomain.</p>
 
 <h4>Error responses</h4>
 <table>
@@ -1488,12 +1540,13 @@
   <thead><tr><th>Status</th><th><code>code</code></th><th>Cause</th></tr></thead>
   <tbody>
     <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing or malformed, <code>postDTO</code> missing, <code>postDTO.pluginCode</code> empty or longer than 50 chars, or institution not resolved.</td></tr>
-    <tr><td class="status-err">400</td><td><code>INVALID_INPUT</code></td><td>The plugin is already purchased for this institution, or a submitted value fails a database check constraint.</td></tr>
+    <tr><td class="status-err">400</td><td><code>INVALID_INPUT</code></td><td>A submitted value fails a database check constraint.</td></tr>
     <tr><td class="status-err">400</td><td><code>REQUIRED_FIELD</code></td><td><code>product</code> missing, or a required database column was left null.</td></tr>
     <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required.</td></tr>
     <tr><td class="status-err">403</td><td><code>EXPIRED</code></td><td>The plugin's trial or purchased plan has expired — purchase to continue.</td></tr>
     <tr><td class="status-err">404</td><td><code>RECORD_NOT_FOUND</code></td><td><code>pluginCode</code> is not a recognized plugin for the calling <code>product</code>, or the paid plugin has no trial.</td></tr>
     <tr><td class="status-err">409</td><td><code>DUPLICATE_RECORD</code></td><td>The same plugin was added for this institution by a concurrent request.</td></tr>
+    <tr><td class="status-err">409</td><td><code>INVALID_STATE</code></td><td>The plugin is already purchased for this institution.</td></tr>
     <tr><td class="status-err">409</td><td><code>FOREIGN_KEY_VIOLATION</code></td><td>A referenced record does not exist.</td></tr>
   </tbody>
 </table>

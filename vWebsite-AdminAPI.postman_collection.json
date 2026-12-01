@@ -183,6 +183,31 @@
           "response": []
         },
         {
+          "name": "Delete custom domain",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}domain/custom?product={{product}}",
+              "host": [
+                "{{baseUrl}}domain/custom"
+              ],
+              "query": [
+                {
+                  "key": "product",
+                  "value": "{{product}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "List subdomain history",
           "request": {
             "method": "GET",
