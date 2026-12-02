@@ -5,50 +5,522 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VIDYAOne — Global internal APIs</title>
 <style>
-  :root { --accent:#2563eb; --line:#e5e7eb; --bg:#fafafa; --fg:#1f2937; --muted:#6b7280; }
+  :root { --accent:#2563eb; --line:#e5e7eb; --bg:#fcfcfd; --fg:#1f2937; --muted:#6b7280; --ok:#15803d; --err:#b91c1c; }
   * { box-sizing:border-box; }
-  body { margin:0; padding:2.5rem 1.25rem 4rem; background:var(--bg); color:var(--fg);
-         font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-         line-height:1.55; }
-  .wrap { max-width:1200px; margin:0 auto; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--fg); line-height:1.65;
+         font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  nav.top { position:sticky; top:0; z-index:10; background:var(--bg); border-bottom:1px solid var(--line);
+            display:flex; flex-wrap:wrap; align-items:center; gap:.25rem 1.1rem; padding:.6rem 1.25rem; font-size:.9rem; }
+  nav.top a { color:var(--accent); text-decoration:none; }
+  nav.top a:hover { text-decoration:underline; }
+  nav.top .title { font-weight:700; color:var(--fg); margin-right:.5rem; }
+  .menu { position:relative; padding-bottom:.6rem; margin-bottom:-.6rem; }
+  .submenu { display:none; position:absolute; left:0; top:100%; margin:0; padding:.5rem .75rem; list-style:none;
+             background:var(--bg); border:1px solid var(--line); min-width:22rem; }
+  .submenu li { padding:.15rem 0; white-space:nowrap; }
+  .menu:hover .submenu, .menu:focus-within .submenu { display:block; }
+  main { max-width:960px; margin:0 auto; padding:2rem 1.25rem 4rem; }
   h1 { font-size:1.6rem; margin:0 0 .25rem; }
-  .meta { color:var(--muted); font-size:.9rem; margin-bottom:1.5rem; }
-  .nav { font-size:.85rem; margin-bottom:2rem; padding-bottom:1rem; border-bottom:1px solid var(--line); }
-  .nav a { color:var(--accent); text-decoration:none; }
-  .nav a:hover { text-decoration:underline; }
-  table { width:100%; border-collapse:collapse; }
-  h2 { font-size:1.15rem; margin:2rem 0 .5rem; }
-  .badge { font-size:.75rem; background:#eef2ff; color:var(--accent); border-radius:999px;
-           padding:.1rem .5rem; vertical-align:middle; margin-left:.4rem; }
-  tr.head th { text-align:left; font-size:.75rem; text-transform:uppercase; letter-spacing:.04em;
-               color:var(--muted); border-bottom:1px solid var(--line); padding:.4rem .5rem; }
-  td { padding:.45rem .5rem; border-bottom:1px solid var(--line); vertical-align:top; font-size:.9rem; }
-  td.num { color:var(--muted); width:2rem; }
-  td.loc { white-space:nowrap; }
-  code { background:#f3f4f6; border:1px solid var(--line); border-radius:4px; padding:.05rem .35rem;
-         font-size:.82rem; }
-  .tag { font-size:.72rem; font-weight:600; border-radius:4px; padding:.1rem .4rem; }
-  .tag.internal { background:#eff6ff; color:#1d4ed8; }
-  .tag.scanner { background:#f5f3ff; color:#6d28d9; }
-  .tag.note { background:#f0fdf4; color:#15803d; }
+  h2 { font-size:1.3rem; margin:2.5rem 0 .75rem; padding-bottom:.3rem; border-bottom:1px solid var(--line); color:var(--accent); }
+  h3 { font-size:1.05rem; margin:1.75rem 0 .5rem; }
+  h4 { font-size:.95rem; margin:1.1rem 0 .35rem; }
+  .meta { color:var(--muted); font-size:.9rem; }
+  details { margin:.35rem 0; }
+  details > div { padding:.25rem 0 1rem 1.1rem; }
+  summary { cursor:pointer; font-weight:700; color:var(--accent); padding:.3rem 0; }
+  summary code { color:var(--accent); font-size:.92rem; }
+  table { border-collapse:collapse; max-width:100%; overflow-x:auto; display:block; margin:.4rem 0 .8rem; }
+  th, td { border:1px solid var(--line); padding:.35rem .6rem; text-align:left; vertical-align:top; font-size:.9rem; }
+  th { font-weight:700; }
+  pre { max-width:100%; overflow-x:auto; border-left:2px solid var(--line); padding:.5rem .9rem; margin:.4rem 0 .8rem; font-size:.84rem; line-height:1.5; }
+  code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.86rem; }
+  .req { color:var(--accent); font-weight:600; }
+  .ok { color:var(--ok); font-weight:700; }
+  .err { color:var(--err); font-weight:700; }
+  .tag { font-size:.7rem; font-weight:600; margin-left:.5rem; vertical-align:middle; }
+  .tag.scanner { color:#6d28d9; }
+  .tag.internal { color:#1d4ed8; }
+  .tag.note { color:#15803d; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>VIDYAOne — Global internal APIs</h1>
-  <div class="meta">Cross-project · last updated 2026-12-02 · 8 items (1 scanner, 7 internal, 0 notes) across 1 project</div>
-  <div class="nav"><a href="#vWebsite/vWebsite-AdminAPI">vWebsite/vWebsite-AdminAPI</a></div>
-  <table>
-    <tr class="proj"><td colspan="8"><h2 id="vWebsite/vWebsite-AdminAPI">vWebsite/vWebsite-AdminAPI <span class="badge">8</span></h2></td></tr><tr class="head"><th>#</th><th>Kind</th><th>Method</th><th>Route</th><th>Purpose</th><th>Input</th><th>Response</th><th>Location</th></tr>
-    <tr><td class=num>1</td><td><span class="tag scanner">SCANNER</span></td><td>POST</td><td class=loc><code>/internal/scanner/plugin/expire</code></td><td>Deactivates the expired plugins (paid or trial) of at most <code>instLimit</code> institutions, most overdue first; per affected institution: data-change flag + plugin export (only if a deactivated plugin was displayed) and one <code>PLUGIN_STATUS_UPDATED</code> notification. Call again while <code>hasMore</code> is true.</td><td>body <code>postDTO</code> (required) · <code>postDTO.instLimit</code> int, required, 1–500</td><td><code>institutionsProcessed</code> int · <code>pluginsDeactivated</code> int · <code>hasMore</code> bool</td><td class=loc><code>AdminAPI.Web/src/AdminAPI.Web/Controllers/InternalController.cs:127</code></td></tr>
-    <tr><td class=num>2</td><td><span class="tag internal">INTERNAL</span></td><td>POST</td><td class=loc><code>/internal/firstsetup/module</code></td><td>First-setup module save for an institution — same items and rules as POST /module; sets setup-module + data-change flags.</td><td>body <code>postDTO</code> (required) · <code>postDTO.instSaaSId</code> int64, &gt; 0 · <code>postDTO.items</code> array, 1–100 items, no nulls · <code>items[].moduleName</code> string, required · <code>items[].websiteDisplay</code> bool, required</td><td>bool (<code>data</code>)</td><td class=loc><code>AdminAPI.Web/src/AdminAPI.Web/Controllers/InternalController.cs:95</code></td></tr>
-    <tr><td class=num>3</td><td><span class="tag internal">INTERNAL</span></td><td>POST</td><td class=loc><code>/internal/firstsetup/page</code></td><td>First-setup page save for an institution — same items and rules as POST /page; page export, then setup-module + data-change flags if anything changed.</td><td>body <code>postDTO</code> (required) · <code>postDTO.instSaaSId</code> int64, &gt; 0 · <code>postDTO.items</code> array, 1–100 items, no nulls · <code>items[].pageName</code> string, required · <code>items[].moduleName</code> string, required · <code>items[].websiteDisplay</code> bool, required</td><td>bool (<code>data</code>)</td><td class=loc><code>AdminAPI.Web/src/AdminAPI.Web/Controllers/InternalController.cs:109</code></td></tr>
-    <tr><td class=num>4</td><td><span class="tag internal">INTERNAL</span></td><td>POST</td><td class=loc><code>/internal/order/plugin</code></td><td>Saves a paid plugin order for an institution (order id, plan start, paid, not trial); if it became visible: data-change flag + plugin export.</td><td>body <code>postDTO</code> (required) · <code>postDTO.instSaaSId</code> int64, &gt; 0 · <code>postDTO.pluginId</code> int, &gt; 0 · <code>postDTO.orderId</code> int64, &gt; 0 · <code>postDTO.planStartDate</code> date-time, required, UTC (+00:00)</td><td>bool (<code>data</code>)</td><td class=loc><code>AdminAPI.Web/src/AdminAPI.Web/Controllers/InternalController.cs:39</code></td></tr>
-    <tr><td class=num>5</td><td><span class="tag internal">INTERNAL</span></td><td>POST</td><td class=loc><code>/internal/order/template</code></td><td>Records a paid template order for an institution and makes it the current template; sets setup-template flag, and data-change flag if the template changed.</td><td>body <code>postDTO</code> (required) · <code>postDTO.instSaaSId</code> int64, &gt; 0 · <code>postDTO.templateId</code> int, &gt; 0 · <code>postDTO.orderId</code> int64, &gt; 0</td><td>bool (<code>data</code>)</td><td class=loc><code>AdminAPI.Web/src/AdminAPI.Web/Controllers/InternalController.cs:25</code></td></tr>
-    <tr><td class=num>6</td><td><span class="tag internal">INTERNAL</span></td><td>POST</td><td class=loc><code>/internal/plan/downgrade/domain</code></td><td>Applies the institution's current plan to its domains: a custom domain no longer allowed is set inactive (site falls back to the subdomain); is_setup_domain follows whether a subdomain exists.</td><td>body <code>postDTO</code> (required) · <code>postDTO.instSaaSId</code> int64, &gt; 0</td><td><code>customDomainAllow</code> bool · <code>deactivatedCustomDomain</code> string|null · <code>hasSubDomain</code> bool · <code>isSetupDomain</code> bool|null</td><td class=loc><code>AdminAPI.Web/src/AdminAPI.Web/Controllers/InternalController.cs:81</code></td></tr>
-    <tr><td class=num>7</td><td><span class="tag internal">INTERNAL</span></td><td>POST</td><td class=loc><code>/internal/plan/downgrade/module</code></td><td>Brings an institution's enabled modules down to its current plan limit (latest first, mandatory modules skipped).</td><td>body <code>postDTO</code> (required) · <code>postDTO.instSaaSId</code> int64, &gt; 0</td><td><code>limit</code> int (-2 = unlimited) · <code>enabledBefore</code> int · <code>enabledAfter</code> int · <code>disabledModules</code> string[]</td><td class=loc><code>AdminAPI.Web/src/AdminAPI.Web/Controllers/InternalController.cs:67</code></td></tr>
-    <tr><td class=num>8</td><td><span class="tag internal">INTERNAL</span></td><td>GET</td><td class=loc><code>/internal/plan/expired/plugin</code></td><td>Lists all of an institution's expired plugins (active or already deactivated), latest expired first — unpaged.</td><td>query <code>instSaaSId</code> int64, required, &gt; 0</td><td>array of <code>saaSPluginId</code>, <code>pluginId</code>, <code>pluginCode</code>, <code>pluginName</code>, <code>pluginDescription</code>, <code>pluginIcon</code>, <code>pluginWebsite</code>, <code>productCode</code>, <code>isPaid</code>, <code>isTrial</code>, <code>planType</code>, <code>websiteDisplay</code>, <code>planStartDate</code>, <code>planEndDate</code>, <code>remainingDays</code>, <code>planStatus</code></td><td class=loc><code>AdminAPI.Web/src/AdminAPI.Web/Controllers/InternalController.cs:53</code></td></tr>
-  </table>
+<nav class="top">
+  <span class="title">Global internal APIs</span>
+  <a href="https://vidyaone.github.io/vone-docs/">Home</a>
+  <a href="#common-rules">Common rules</a>
+  <div class="menu">
+    <a href="#vWebsite/vWebsite-AdminAPI">vWebsite-AdminAPI</a>
+    <ul class="submenu">
+      <li><a href="#adminapi-post-scanner-plugin-expire">POST /internal/scanner/plugin/expire</a></li>
+      <li><a href="#adminapi-post-firstsetup-module">POST /internal/firstsetup/module</a></li>
+      <li><a href="#adminapi-post-firstsetup-page">POST /internal/firstsetup/page</a></li>
+      <li><a href="#adminapi-post-order-plugin">POST /internal/order/plugin</a></li>
+      <li><a href="#adminapi-post-order-template">POST /internal/order/template</a></li>
+      <li><a href="#adminapi-post-plan-downgrade-domain">POST /internal/plan/downgrade/domain</a></li>
+      <li><a href="#adminapi-post-plan-downgrade-module">POST /internal/plan/downgrade/module</a></li>
+      <li><a href="#adminapi-get-plan-expired-plugin">GET /internal/plan/expired/plugin</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+<h1>VIDYAOne — Global internal APIs</h1>
+<p class="meta">Cross-project · last updated 2026-12-02 · 8 routes (1 scanner, 7 internal) · 0 notes across 1 project</p>
+
+<section id="common-rules">
+<h2>Common rules</h2>
+<ul>
+  <li>Internal routes are not publicly accessible.</li>
+  <li>They take no session/cookie. When a route works on one institution, the institution is given in the request (body or query).</li>
+  <li><strong>Headers</strong>: <code>Content-Type: application/json</code> on every request with a body; <strong>Idempotency-Key</strong> <span class="req">required</span> on every POST/PUT/DELETE — a caller-generated UUID. Each route states what a repeat of the same request does.</li>
+  <li>JSON property names are camelCase. Numeric values are also accepted as strings (<code>"90417"</code>).</li>
+  <li>Date-time values sent in a request must be UTC (offset <code>+00:00</code> / <code>Z</code>).</li>
+</ul>
+
+<h3>Response envelope</h3>
+<p>Every response, success or error, has the same shape. Switch on <code>errors[].code</code> / the status, never on <code>message</code>.</p>
+<pre>// success
+{
+  "success": true,
+  "message": "",
+  "errors": null,
+  "data": { }
+}
+
+// error
+{
+  "success": false,
+  "message": "Validation failed.",
+  "errors": [
+    { "code": "VALIDATION_FAILED", "message": "instSaaSId must be greater than 0.", "field": "PostDTO.InstSaaSId" }
+  ],
+  "data": null
+}</pre>
+
+<h3>Status and code values</h3>
+<table>
+  <tr><th>Status</th><th>code</th><th>When</th></tr>
+  <tr><td class="ok">200</td><td>—</td><td>Request handled; result in <code>data</code>.</td></tr>
+  <tr><td class="err">400</td><td><code>VALIDATION_FAILED</code></td><td>A request field breaks a rule listed under the route, or the body is missing/unreadable.</td></tr>
+  <tr><td class="err">400</td><td><code>LIMIT_EXCEEDED</code></td><td>The institution's plan limit would be exceeded.</td></tr>
+  <tr><td class="err">400</td><td><code>INVALID_INPUT</code></td><td>A submitted value is not allowed by the data rules.</td></tr>
+  <tr><td class="err">400</td><td><code>REQUIRED_FIELD</code></td><td>A value the data requires is missing.</td></tr>
+  <tr><td class="err">404</td><td><code>RECORD_NOT_FOUND</code></td><td>The institution, its plan, or a named module/page was not found.</td></tr>
+  <tr><td class="err">409</td><td><code>DUPLICATE_RECORD</code></td><td>The record already exists.</td></tr>
+  <tr><td class="err">409</td><td><code>FOREIGN_KEY_VIOLATION</code></td><td>A referenced id does not exist.</td></tr>
+  <tr><td class="err">409</td><td><code>INVALID_STATE</code></td><td>The current state does not allow the change.</td></tr>
+  <tr><td class="err">500</td><td><code>INTERNAL_ERROR</code></td><td>Unexpected server error.</td></tr>
+</table>
+</section>
+
+<section id="vWebsite/vWebsite-AdminAPI">
+<h2>vWebsite-AdminAPI</h2>
+
+<h3>Scanner routes</h3>
+
+<details id="adminapi-post-scanner-plugin-expire">
+<summary><code>POST /internal/scanner/plugin/expire</code><span class="tag scanner">SCANNER</span></summary>
+<div>
+<p>Deactivates the expired plugins (paid or trial) of a batch of institutions, most overdue first.</p>
+
+<h4>Request</h4>
+<p><strong>POST</strong> <code>/internal/scanner/plugin/expire</code> · headers <strong>Content-Type</strong>, <strong>Idempotency-Key</strong>. No query params.</p>
+
+<h4>Sample request</h4>
+<pre>{
+  "postDTO": {              // required object
+    "instLimit": 100        // required, integer, 1–500 — max institutions handled in this call
+  }
+}</pre>
+
+<h4>Response</h4>
+<p><span class="ok">200</span></p>
+<table>
+  <tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
+  <tr><td><strong>institutionsProcessed</strong></td><td>integer</td><td>Institutions handled in this call.</td></tr>
+  <tr><td><strong>pluginsDeactivated</strong></td><td>integer</td><td>Plugins actually set inactive.</td></tr>
+  <tr><td><strong>hasMore</strong></td><td>boolean</td><td><code>true</code> — other institutions still have expired active plugins.</td></tr>
+</table>
+<pre>{
+  "success": true,
+  "message": "",
+  "errors": null,
+  "data": { "institutionsProcessed": 100, "pluginsDeactivated": 137, "hasMore": true }
+}</pre>
+<table>
+  <tr><th>Status</th><th>code</th><th>Condition</th></tr>
+  <tr><td class="err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing; <code>instLimit</code> not between 1 and 500.</td></tr>
+</table>
+
+<h4>Behaviour</h4>
+<ul>
+  <li>Picks institutions that have active plugins whose plan status is expired, ordered by their oldest plan end date (oldest first), up to <code>instLimit</code>. All expired plugins of a picked institution are handled in the same call.</li>
+  <li>Each plugin is set inactive; its website display setting is kept, so a later renewal brings it back as it was. A plugin renewed while the call runs is left active.</li>
+  <li>For each institution where a deactivated plugin was shown on the website: the site is flagged as changed (needs re-publish) and its plugin configuration is rebuilt.</li>
+  <li>Batching: call again while <code>hasMore</code> is <code>true</code>. Nothing expired → <span class="ok">200</span> with <code>0</code>, <code>0</code>, <code>false</code>.</li>
+  <li>Safe to repeat: plugins already deactivated are not picked again.</li>
+</ul>
+
+<h4>Events</h4>
+<p>Fires <code>PLUGIN_STATUS_UPDATED</code> once per institution that had plugins deactivated in the call.</p>
 </div>
+</details>
+
+<h3>Internal routes</h3>
+
+<details id="adminapi-post-firstsetup-module">
+<summary><code>POST /internal/firstsetup/module</code><span class="tag internal">INTERNAL</span></summary>
+<div>
+<p>Saves an institution's modules during first setup — same items and rules as the public module save, with the institution in the body.</p>
+
+<h4>Request</h4>
+<p><strong>POST</strong> <code>/internal/firstsetup/module</code> · headers <strong>Content-Type</strong>, <strong>Idempotency-Key</strong>. No query params.</p>
+
+<h4>Sample request</h4>
+<pre>{
+  "postDTO": {                        // required object
+    "instSaaSId": 90417,              // required, integer (int64), &gt; 0
+    "items": [                        // required, array, 1–100 items, no null items
+      {
+        "moduleName": "data_home",    // required, string — exact lowercase catalog module name
+        "websiteDisplay": true        // required, boolean
+      },
+      {
+        "moduleName": "data_gallery",
+        "websiteDisplay": true
+      }
+    ]
+  }
+}</pre>
+
+<h4>Response</h4>
+<p><span class="ok">200</span> — <code>data</code> is <code>true</code>.</p>
+<pre>{ "success": true, "message": "", "errors": null, "data": true }</pre>
+<table>
+  <tr><th>Status</th><th>code</th><th>Condition</th></tr>
+  <tr><td class="err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing; <code>instSaaSId</code> ≤ 0; <code>items</code> empty or more than 100; a null item; <code>moduleName</code> empty; <code>websiteDisplay</code> missing.</td></tr>
+  <tr><td class="err">400</td><td><code>LIMIT_EXCEEDED</code></td><td>Enabled modules would go above the plan's module limit.</td></tr>
+  <tr><td class="err">404</td><td><code>RECORD_NOT_FOUND</code></td><td>Institution not found; plan not found; a <code>moduleName</code> is not an active catalog module.</td></tr>
+</table>
+
+<h4>Behaviour</h4>
+<ul>
+  <li>Mandatory modules (<code>data_home</code>, <code>data_school_info</code>) are always saved as shown, whatever is sent.</li>
+  <li>An existing module row is updated (a deleted one revived); a missing one is created. Turning a module off also turns its pages off.</li>
+  <li>When anything changed: the module setup step is marked done and the site is flagged as changed (needs re-publish).</li>
+  <li>Repeat with the same items → <span class="ok">200</span>, nothing changes, no flags set.</li>
+  <li>Saves for one institution are serialized with its module and page saves.</li>
+</ul>
+</div>
+</details>
+
+<details id="adminapi-post-firstsetup-page">
+<summary><code>POST /internal/firstsetup/page</code><span class="tag internal">INTERNAL</span></summary>
+<div>
+<p>Saves an institution's pages during first setup — same items and rules as the public page save, with the institution in the body.</p>
+
+<h4>Request</h4>
+<p><strong>POST</strong> <code>/internal/firstsetup/page</code> · headers <strong>Content-Type</strong>, <strong>Idempotency-Key</strong>. No query params.</p>
+
+<h4>Sample request</h4>
+<pre>{
+  "postDTO": {                          // required object
+    "instSaaSId": 90417,                // required, integer (int64), &gt; 0
+    "items": [                          // required, array, 1–100 items, no null items
+      {
+        "pageName": "page_gallery",     // required, string — exact lowercase catalog page name
+        "moduleName": "data_gallery",   // required, string — the page's catalog module name
+        "websiteDisplay": true          // required, boolean — true needs the module enabled
+      }
+    ]
+  }
+}</pre>
+
+<h4>Response</h4>
+<p><span class="ok">200</span> — <code>data</code> is <code>true</code>.</p>
+<pre>{ "success": true, "message": "", "errors": null, "data": true }</pre>
+<table>
+  <tr><th>Status</th><th>code</th><th>Condition</th></tr>
+  <tr><td class="err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing; <code>instSaaSId</code> ≤ 0; <code>items</code> empty or more than 100; a null item; <code>pageName</code> or <code>moduleName</code> empty; <code>websiteDisplay</code> missing.</td></tr>
+  <tr><td class="err">404</td><td><code>RECORD_NOT_FOUND</code></td><td>Institution not found (or inactive); a page/module pair is not in the active catalog.</td></tr>
+  <tr><td class="err">409</td><td><code>INVALID_STATE</code></td><td>A page is sent with <code>websiteDisplay: true</code> while its module is disabled.</td></tr>
+</table>
+
+<h4>Behaviour</h4>
+<ul>
+  <li>Mandatory pages are always saved as shown, whatever is sent.</li>
+  <li>An unknown institution writes nothing.</li>
+  <li>The website's page configuration is rebuilt on every call, changed or not.</li>
+  <li>When anything changed: the module setup step is marked done and the site is flagged as changed (needs re-publish).</li>
+  <li>Repeat with the same items → <span class="ok">200</span>, page configuration rebuilt again, no flags set.</li>
+  <li>Expected order for a first setup: modules first, then pages.</li>
+</ul>
+</div>
+</details>
+
+<details id="adminapi-post-order-plugin">
+<summary><code>POST /internal/order/plugin</code><span class="tag internal">INTERNAL</span></summary>
+<div>
+<p>Saves a paid plugin order for an institution — adds the plugin, or renews/reactivates it as paid.</p>
+
+<h4>Request</h4>
+<p><strong>POST</strong> <code>/internal/order/plugin</code> · headers <strong>Content-Type</strong>, <strong>Idempotency-Key</strong>. No query params.</p>
+
+<h4>Sample request</h4>
+<pre>{
+  "postDTO": {                                  // required object
+    "instSaaSId": 90417,                        // required, integer (int64), &gt; 0
+    "pluginId": 7,                              // required, integer, &gt; 0
+    "orderId": 550231,                          // required, integer (int64), &gt; 0
+    "planStartDate": "2026-12-02T00:00:00Z"     // required, ISO-8601 date-time, UTC
+  }
+}</pre>
+
+<h4>Response</h4>
+<p><span class="ok">200</span> — <code>data</code> is <code>true</code>.</p>
+<pre>{ "success": true, "message": "", "errors": null, "data": true }</pre>
+<table>
+  <tr><th>Status</th><th>code</th><th>Condition</th></tr>
+  <tr><td class="err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing; <code>instSaaSId</code>, <code>pluginId</code> or <code>orderId</code> ≤ 0; <code>planStartDate</code> missing or not UTC.</td></tr>
+  <tr><td class="err">400</td><td><code>INVALID_INPUT</code> / <code>REQUIRED_FIELD</code></td><td>A value is rejected by the data rules.</td></tr>
+  <tr><td class="err">409</td><td><code>FOREIGN_KEY_VIOLATION</code></td><td>The institution or plugin id does not exist.</td></tr>
+  <tr><td class="err">409</td><td><code>DUPLICATE_RECORD</code></td><td>The plugin row was created by a concurrent request and could not be saved.</td></tr>
+</table>
+
+<h4>Behaviour</h4>
+<ul>
+  <li>The plugin and institution are not checked against the catalog; send ids that exist.</li>
+  <li>Existing plugin row: set paid, not trial, active, new order id and plan start date. New row: created as paid, hidden from the website.</li>
+  <li>When an existing row is shown on the website: the site is flagged as changed (needs re-publish) and its plugin configuration is rebuilt.</li>
+  <li>One order may contain several plugins — send one request per plugin with the same <code>orderId</code>.</li>
+  <li>Repeat with the same <code>orderId</code> for the same plugin → <span class="ok">200</span>, nothing changes.</li>
+</ul>
+</div>
+</details>
+
+<details id="adminapi-post-order-template">
+<summary><code>POST /internal/order/template</code><span class="tag internal">INTERNAL</span></summary>
+<div>
+<p>Records a paid template order for an institution and makes that template its current template.</p>
+
+<h4>Request</h4>
+<p><strong>POST</strong> <code>/internal/order/template</code> · headers <strong>Content-Type</strong>, <strong>Idempotency-Key</strong>. No query params.</p>
+
+<h4>Sample request</h4>
+<pre>{
+  "postDTO": {              // required object
+    "instSaaSId": 90417,    // required, integer (int64), &gt; 0
+    "templateId": 12,       // required, integer, &gt; 0
+    "orderId": 550231       // required, integer (int64), &gt; 0
+  }
+}</pre>
+
+<h4>Response</h4>
+<p><span class="ok">200</span> — <code>data</code> is <code>true</code>.</p>
+<pre>{ "success": true, "message": "", "errors": null, "data": true }</pre>
+<table>
+  <tr><th>Status</th><th>code</th><th>Condition</th></tr>
+  <tr><td class="err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing; <code>instSaaSId</code>, <code>templateId</code> or <code>orderId</code> ≤ 0.</td></tr>
+  <tr><td class="err">400</td><td><code>INVALID_INPUT</code> / <code>REQUIRED_FIELD</code></td><td>A value is rejected by the data rules.</td></tr>
+  <tr><td class="err">409</td><td><code>FOREIGN_KEY_VIOLATION</code></td><td>The institution or template id does not exist.</td></tr>
+  <tr><td class="err">409</td><td><code>DUPLICATE_RECORD</code></td><td>The purchase record already exists in a conflicting form.</td></tr>
+</table>
+
+<h4>Behaviour</h4>
+<ul>
+  <li>The template and institution are not checked against the catalog; send ids that exist.</li>
+  <li>The purchase is recorded and the template becomes current; the previous current template is kept in history. The template setup step is marked done.</li>
+  <li>When the current template changed: the site is flagged as changed (needs re-publish).</li>
+  <li>Repeat with the same <code>orderId</code> → <span class="ok">200</span>, the current template is not changed again (even if it was switched since).</li>
+  <li>Template changes for one institution are serialized.</li>
+</ul>
+</div>
+</details>
+
+<details id="adminapi-post-plan-downgrade-domain">
+<summary><code>POST /internal/plan/downgrade/domain</code><span class="tag internal">INTERNAL</span></summary>
+<div>
+<p>Applies an institution's current plan to its domains — turns the custom domain off when the plan no longer allows one. Run after the plan is switched.</p>
+
+<h4>Request</h4>
+<p><strong>POST</strong> <code>/internal/plan/downgrade/domain</code> · headers <strong>Content-Type</strong>, <strong>Idempotency-Key</strong>. No query params.</p>
+
+<h4>Sample request</h4>
+<pre>{
+  "postDTO": {              // required object
+    "instSaaSId": 90417     // required, integer (int64), &gt; 0
+  }
+}</pre>
+
+<h4>Response</h4>
+<p><span class="ok">200</span></p>
+<table>
+  <tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
+  <tr><td><strong>customDomainAllow</strong></td><td>boolean</td><td>Whether the current plan allows a custom domain.</td></tr>
+  <tr><td><strong>deactivatedCustomDomain</strong></td><td>string | null</td><td>The custom domain turned off by this call; <code>null</code> when none.</td></tr>
+  <tr><td><strong>hasSubDomain</strong></td><td>boolean</td><td>The institution has a live subdomain (the site falls back to it). <code>false</code> when the plan still allows a custom domain.</td></tr>
+  <tr><td><strong>isSetupDomain</strong></td><td>boolean | null</td><td>Domain setup step after this call; <code>null</code> when the plan still allows a custom domain (unchanged).</td></tr>
+</table>
+<pre>{
+  "success": true,
+  "message": "",
+  "errors": null,
+  "data": {
+    "customDomainAllow": false,
+    "deactivatedCustomDomain": "www.sampleschool.in",
+    "hasSubDomain": true,
+    "isSetupDomain": true
+  }
+}</pre>
+<table>
+  <tr><th>Status</th><th>code</th><th>Condition</th></tr>
+  <tr><td class="err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing; <code>instSaaSId</code> ≤ 0.</td></tr>
+  <tr><td class="err">404</td><td><code>RECORD_NOT_FOUND</code></td><td>Institution or its plan not found.</td></tr>
+</table>
+
+<h4>Behaviour</h4>
+<ul>
+  <li>Plan still allows a custom domain → nothing changes; <code>customDomainAllow: true</code>.</li>
+  <li>Otherwise a live custom domain is set inactive (kept in history, not deleted — it can be saved again after an upgrade); the site falls back to the subdomain and is flagged as changed (needs re-publish). Domain setup step = whether a subdomain exists.</li>
+  <li>The website's domain configuration is rebuilt whenever the plan doesn't allow a custom domain, even if nothing was turned off.</li>
+  <li>Repeat → <span class="ok">200</span> with <code>deactivatedCustomDomain: null</code>, no event.</li>
+  <li>Domain changes for one institution are serialized.</li>
+</ul>
+
+<h4>Events</h4>
+<p>Fires <code>DOMAIN_CUSTOM_UPDATED</code> when a custom domain was turned off by the call.</p>
+</div>
+</details>
+
+<details id="adminapi-post-plan-downgrade-module">
+<summary><code>POST /internal/plan/downgrade/module</code><span class="tag internal">INTERNAL</span></summary>
+<div>
+<p>Brings an institution's enabled modules down to its current plan's module limit. Run after the plan is switched.</p>
+
+<h4>Request</h4>
+<p><strong>POST</strong> <code>/internal/plan/downgrade/module</code> · headers <strong>Content-Type</strong>, <strong>Idempotency-Key</strong>. No query params.</p>
+
+<h4>Sample request</h4>
+<pre>{
+  "postDTO": {              // required object
+    "instSaaSId": 90417     // required, integer (int64), &gt; 0
+  }
+}</pre>
+
+<h4>Response</h4>
+<p><span class="ok">200</span></p>
+<table>
+  <tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
+  <tr><td><strong>limit</strong></td><td>integer</td><td>The plan's module limit; <code>-2</code> = unlimited.</td></tr>
+  <tr><td><strong>enabledBefore</strong></td><td>integer</td><td>Enabled modules before the call.</td></tr>
+  <tr><td><strong>enabledAfter</strong></td><td>integer</td><td>Enabled modules after the call — can stay above <code>limit</code> when mandatory modules alone exceed it.</td></tr>
+  <tr><td><strong>disabledModules</strong></td><td>string[]</td><td>Module names turned off, latest first; empty when nothing was over the limit.</td></tr>
+</table>
+<pre>{
+  "success": true,
+  "message": "",
+  "errors": null,
+  "data": {
+    "limit": 4,
+    "enabledBefore": 6,
+    "enabledAfter": 4,
+    "disabledModules": ["data_gallery", "data_events"]
+  }
+}</pre>
+<table>
+  <tr><th>Status</th><th>code</th><th>Condition</th></tr>
+  <tr><td class="err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing; <code>instSaaSId</code> ≤ 0.</td></tr>
+  <tr><td class="err">404</td><td><code>RECORD_NOT_FOUND</code></td><td>Institution or its plan not found.</td></tr>
+</table>
+
+<h4>Behaviour</h4>
+<ul>
+  <li>Turns off the most recently added enabled modules first, never the mandatory ones (<code>data_home</code>, <code>data_school_info</code>); their pages are turned off too.</li>
+  <li>When any module was turned off: the site is flagged as changed (needs re-publish); if pages were turned off, the website's page configuration is rebuilt.</li>
+  <li>Repeat → <span class="ok">200</span> with <code>disabledModules: []</code>, no event.</li>
+  <li>Serialized with the institution's module and page saves.</li>
+</ul>
+
+<h4>Events</h4>
+<p>Fires <code>MODULE_STATUS_UPDATED</code> when at least one module was turned off.</p>
+</div>
+</details>
+
+<details id="adminapi-get-plan-expired-plugin">
+<summary><code>GET /internal/plan/expired/plugin</code><span class="tag internal">INTERNAL</span></summary>
+<div>
+<p>Lists all of an institution's expired plugins (still active or already deactivated), latest expired first — unpaged.</p>
+
+<h4>Request</h4>
+<p><strong>GET</strong> <code>/internal/plan/expired/plugin</code>. No body.</p>
+<table>
+  <tr><th>Param</th><th>In</th><th>Type</th><th>Rule</th></tr>
+  <tr><td><strong>instSaaSId</strong></td><td>query</td><td>integer (int64)</td><td><span class="req">required</span>, &gt; 0</td></tr>
+</table>
+
+<h4>Sample request</h4>
+<pre>GET /internal/plan/expired/plugin?instSaaSId=90417   // required, integer (int64), &gt; 0</pre>
+
+<h4>Response</h4>
+<p><span class="ok">200</span> — <code>data</code> is an array (empty when none), ordered by plan end date, newest first.</p>
+<table>
+  <tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
+  <tr><td><strong>saaSPluginId</strong></td><td>integer</td><td>The institution's plugin record id.</td></tr>
+  <tr><td><strong>pluginId</strong></td><td>integer</td><td>Catalog plugin id.</td></tr>
+  <tr><td><strong>pluginCode</strong></td><td>string | null</td><td>Catalog plugin code.</td></tr>
+  <tr><td><strong>pluginName</strong></td><td>string | null</td><td>Display name.</td></tr>
+  <tr><td><strong>pluginDescription</strong></td><td>string | null</td><td>Description.</td></tr>
+  <tr><td><strong>pluginIcon</strong></td><td>string | null</td><td>Icon.</td></tr>
+  <tr><td><strong>pluginWebsite</strong></td><td>string | null</td><td>Plugin website link.</td></tr>
+  <tr><td><strong>productCode</strong></td><td>string | null</td><td>Product the plugin belongs to.</td></tr>
+  <tr><td><strong>isPaid</strong></td><td>boolean</td><td>Paid plugin.</td></tr>
+  <tr><td><strong>isTrial</strong></td><td>boolean</td><td>On trial.</td></tr>
+  <tr><td><strong>planType</strong></td><td>string</td><td>Plan type (computed).</td></tr>
+  <tr><td><strong>websiteDisplay</strong></td><td>boolean</td><td>Shown on the website setting.</td></tr>
+  <tr><td><strong>planStartDate</strong></td><td>date-time</td><td>Plan start.</td></tr>
+  <tr><td><strong>planEndDate</strong></td><td>date-time | null</td><td>Plan end (computed).</td></tr>
+  <tr><td><strong>remainingDays</strong></td><td>integer</td><td>Days remaining (computed).</td></tr>
+  <tr><td><strong>planStatus</strong></td><td>string</td><td>Plan status (computed) — expired for every row here.</td></tr>
+</table>
+<pre>{
+  "success": true,
+  "message": "",
+  "errors": null,
+  "data": [
+    {
+      "saaSPluginId": 31842,
+      "pluginId": 7,
+      "pluginCode": "notice",
+      "pluginName": "Notice Board",
+      "pluginDescription": "Publish notices on the website.",
+      "pluginIcon": "notice.svg",
+      "pluginWebsite": "https://example.com/plugins/notice",
+      "productCode": "website",
+      "isPaid": true,
+      "isTrial": false,
+      "planType": "Paid",
+      "websiteDisplay": true,
+      "planStartDate": "2025-11-01T00:00:00+00:00",
+      "planEndDate": "2026-11-01T00:00:00+00:00",
+      "remainingDays": 0,
+      "planStatus": "Expired"
+    }
+  ]
+}</pre>
+<table>
+  <tr><th>Status</th><th>code</th><th>Condition</th></tr>
+  <tr><td class="err">400</td><td><code>VALIDATION_FAILED</code></td><td><code>instSaaSId</code> missing or ≤ 0.</td></tr>
+</table>
+
+<h4>Behaviour</h4>
+<ul>
+  <li>Read-only. An unknown institution returns an empty array.</li>
+</ul>
+</div>
+</details>
+
+</section>
+</main>
 </body>
 </html>
