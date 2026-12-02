@@ -92,6 +92,9 @@
       <li><a href="#post-domain-sub"><code>POST /domain/sub</code></a></li>
       <li><a href="#post-domain-custom"><code>POST /domain/custom</code></a></li>
       <li><a href="#delete-domain-custom"><code>DELETE /domain/custom</code></a></li>
+      <li><a href="#get-domain-dns"><code>GET /domain/dns</code></a></li>
+      <li><a href="#get-domain-dns-status"><code>GET /domain/dns/status</code></a></li>
+      <li><a href="#post-domain-dns-recreate"><code>POST /domain/dns/recreate</code></a></li>
       <li><a href="#get-domain-sub-history"><code>GET /domain/sub/history</code></a></li>
       <li><a href="#get-domain-custom-history"><code>GET /domain/custom/history</code></a></li>
     </ul>
@@ -223,7 +226,7 @@
     <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required — missing or invalid session.</td></tr>
     <tr><td class="status-err">403</td><td><code>FORBIDDEN</code></td><td>The request targets something the caller may not change — e.g. a system-generated file on <a href="#post-data">POST /data</a>, or a custom domain the plan doesn't allow (<a href="#post-domain-custom">POST /domain/custom</a>).</td></tr>
     <tr><td class="status-err">403</td><td><code>EXPIRED</code></td><td>The plugin's trial or plan has expired (<a href="#post-plugin">POST /plugin</a>, <a href="#put-plugin-websitedisplay">PUT /plugin/websitedisplay</a>).</td></tr>
-    <tr><td class="status-err">404</td><td><code>RECORD_NOT_FOUND</code></td><td>The requested file, module, page, plan or institution does not exist; a submitted module/page name (or pairing) is not in the lookup catalog (<a href="#get-module-list-pages">GET /module/list-pages</a>); a <code>pluginCode</code> is not a recognized plugin for the calling product, or a paid plugin has no trial (<a href="#post-plugin">POST /plugin</a>); a <code>templateCode</code> is not a recognized template for the calling product, or a paid template has not been purchased (<a href="#post-template">POST /template</a>); the plugin has not been added for this institution (<a href="#put-plugin-websitedisplay">PUT /plugin/websitedisplay</a>); or the institution has no custom domain to delete (<a href="#delete-domain-custom">DELETE /domain/custom</a>). Not used by <a href="#onboard">Onboard</a> — those routes return <code>false</code> instead.</td></tr>
+    <tr><td class="status-err">404</td><td><code>RECORD_NOT_FOUND</code></td><td>The requested file, module, page, plan or institution does not exist; a submitted module/page name (or pairing) is not in the lookup catalog (<a href="#get-module-list-pages">GET /module/list-pages</a>); a <code>pluginCode</code> is not a recognized plugin for the calling product, or a paid plugin has no trial (<a href="#post-plugin">POST /plugin</a>); a <code>templateCode</code> is not a recognized template for the calling product, or a paid template has not been purchased (<a href="#post-template">POST /template</a>); the plugin has not been added for this institution (<a href="#put-plugin-websitedisplay">PUT /plugin/websitedisplay</a>); the institution has no custom domain to delete (<a href="#delete-domain-custom">DELETE /domain/custom</a>); or the institution has no active custom domain (<a href="#get-domain-dns-status">GET /domain/dns/status</a>, <a href="#post-domain-dns-recreate">POST /domain/dns/recreate</a>). Not used by <a href="#onboard">Onboard</a> — those routes return <code>false</code> instead.</td></tr>
     <tr><td class="status-err">404</td><td><code>ROUTE_NOT_FOUND</code></td><td>No route matches the URL.</td></tr>
     <tr><td class="status-err">405</td><td><code>METHOD_NOT_ALLOWED</code></td><td>The route exists but not for this HTTP method.</td></tr>
     <tr><td class="status-err">409</td><td><code>DUPLICATE_RECORD</code></td><td>Unique-constraint conflict — e.g. a subdomain or custom domain that belongs to another institution (<a href="#post-domain-sub">POST /domain/sub</a>, <a href="#post-domain-custom">POST /domain/custom</a>).</td></tr>
@@ -325,7 +328,7 @@
           "post": { "url": "...", "fields": { "key": "...", "policy": "...", "x-amz-signature": "..." } },
           "expiresIn": 120,
           "maxFileSize": 10485760,
-          "contentTypePrefix": "image/"
+          "contentTypePrefix": "image/png"
         }
       ],
       "rejected": [
@@ -334,7 +337,7 @@
     }
   }
 }</code></pre>
-<p class="small">Per-file presign problems go into <code>rejected[]</code> (reasons: <code>missing_file_name</code> for an empty name, <code>unsupported_file_type</code>, <code>presign_generation_failed</code>, or a validation message) — they do not fail the request. Presigned upload URLs expire after 120 s and cap the upload at 10 MB. Uploading a file with the same name again replaces the earlier upload. Each upload must be sent with a <code>Content-Type</code> starting with its <code>contentTypePrefix</code>: <code>image/</code> for images, <code>application/pdf</code>, <code>text/plain</code>, <code>text/csv</code>, <code>application/vnd.ms-excel</code> (xls), <code>application/vnd.openxmlformats-officedocument.spreadsheetml.sheet</code> (xlsx), <code>application/msword</code> (doc), <code>application/vnd.openxmlformats-officedocument.wordprocessingml.document</code> (docx).</p>
+<p class="small">Per-file presign problems go into <code>rejected[]</code> (reasons: <code>missing_file_name</code> for an empty name, <code>unsupported_file_type</code>, <code>presign_generation_failed</code>, or a validation message) — they do not fail the request. Presigned upload URLs expire after 120 s and cap the upload at 10 MB. Uploading a file with the same name again replaces the earlier upload. Each upload must be sent with a <code>Content-Type</code> starting with its <code>contentTypePrefix</code>: <code>image/jpeg</code> (jpg, jpeg), <code>image/png</code>, <code>image/gif</code>, <code>image/webp</code>, <code>image/bmp</code>, <code>application/pdf</code>, <code>text/plain</code>, <code>text/csv</code>, <code>application/vnd.ms-excel</code> (xls), <code>application/vnd.openxmlformats-officedocument.spreadsheetml.sheet</code> (xlsx), <code>application/msword</code> (doc), <code>application/vnd.openxmlformats-officedocument.wordprocessingml.document</code> (docx).</p>
 
 <h4>Error responses</h4>
 <table>
@@ -356,7 +359,7 @@
 <!-- ================================================================= DOMAIN -->
 <section id="domain">
 <h2>Domain</h2>
-<p>The institution's website address — one subdomain and, when the plan allows it, one custom domain. When both are set, the custom domain is the current one. Saving a new value, or deleting the custom domain, moves the old one to that type's history.</p>
+<p>The institution's website address — one subdomain and, when the plan allows it, one custom domain. When both are set, the custom domain is the current one. Saving a new value, or deleting the custom domain, moves the old one to that type's history. A custom domain also has DNS records the customer must set, and a DNS status.</p>
 
 <details id="get-domain-status">
 <summary><span class="method">GET</span> <code>/domain/status</code></summary>
@@ -383,13 +386,13 @@
     "freeDomain": true,
     "domainChangeLimit": 3,
     "customDomainAllow": true,
-    "domainName": "myschool.com",
+    "domainName": "www.myschool.com",
     "liveAt": null,
     "liveStatus": "Requested",
     "isCustomDomain": true
   }
 }</code></pre>
-<p class="small"><code>freeDomain</code>, <code>domainChangeLimit</code> and <code>customDomainAllow</code> come from the institution's current plan and may be <code>null</code>. <code>domainName</code>, <code>liveAt</code> and <code>liveStatus</code> describe the live custom domain if there is one (<code>isCustomDomain: true</code>), otherwise the live subdomain (<code>isCustomDomain: false</code>). For a subdomain, <code>domainName</code> is the full host name (e.g. <code>myschool.edusite.in</code>). <code>liveStatus</code> is <code>Live</code> for a subdomain and <code>Requested</code> for a newly saved custom domain. With neither set, all three are <code>null</code> and <code>isCustomDomain</code> is <code>false</code>.</p>
+<p class="small"><code>freeDomain</code>, <code>domainChangeLimit</code> and <code>customDomainAllow</code> come from the institution's current plan and may be <code>null</code>. <code>domainName</code>, <code>liveAt</code> and <code>liveStatus</code> describe the live custom domain if there is one (<code>isCustomDomain: true</code>), otherwise the live subdomain (<code>isCustomDomain: false</code>). <code>domainName</code> is the value as saved: the full host name for a subdomain (e.g. <code>myschool.edusite.in</code>), and for a custom domain the host name with <code>www.</code> when it was saved as a bare domain (e.g. <code>www.myschool.com</code>). <code>liveStatus</code> is <code>Live</code> for a subdomain and <code>Requested</code> for a newly saved custom domain. With neither set, all three are <code>null</code> and <code>isCustomDomain</code> is <code>false</code>.</p>
 
 <h4>Error responses</h4>
 <table>
@@ -421,13 +424,14 @@
 <pre><code>POST /domain/sub?product=vweb</code></pre>
 <pre><code>{
   "postDTO": {              // required object
-    "subDomain": "myschool" // required, string — cleaned first (see Behaviour), then: max 20 chars, only a-z, 0-9 and "-", must start and end with a letter or digit, not a reserved system name (e.g. www, mail, ftp)
+    "subDomain": "myschool" // required, string — the label only; cleaned first (see Behaviour), then: max 20 chars, only a-z, 0-9 and "-", must start and end with a letter or digit, not a reserved system name (e.g. www, mail, ftp)
   }
 }</code></pre>
 
 <h4>Behaviour</h4>
 <ul class="tight">
-  <li>Before validation, the value is trimmed and lowercased. Any scheme (<code>https://</code>), <code>user@</code>, path, query, port and trailing dot are dropped, and only the first label is kept (<code>"MySchool.vidyaone.com"</code> → <code>"myschool"</code>). The cleaned value is what gets saved. Inner spaces or underscores are rejected, not removed.</li>
+  <li>Before validation, the value is trimmed and lowercased. Any scheme (<code>https://</code>), <code>user@</code>, path, query, port and trailing dot are dropped, and only the first label is kept (<code>"MySchool.vidyaone.com"</code> → <code>"myschool"</code>). Inner spaces or underscores are rejected, not removed.</li>
+  <li>The label is saved as the full host name: <code>"myschool"</code> → <code>"myschool.edusite.in"</code>. That full value is what <a href="#get-domain-status">GET /domain/status</a> and <a href="#get-domain-sub-history">GET /domain/sub/history</a> return.</li>
   <li>Refused while the institution has a live custom domain — delete it first with <a href="#delete-domain-custom">DELETE /domain/custom</a>.</li>
   <li>Sending the institution's current subdomain changes nothing and returns <span class="status-ok">200 OK</span>.</li>
   <li>A subdomain used by another institution (now or earlier) is refused.</li>
@@ -478,20 +482,21 @@
 <pre><code>POST /domain/custom?product=vweb</code></pre>
 <pre><code>{
   "postDTO": {                  // required object
-    "domainName": "myschool.com" // required, string — cleaned first (see Behaviour), then: max 100 chars, a full domain (at least two dot-separated parts), each part only a-z, 0-9 and "-" and starting/ending with a letter or digit, ending in a valid top-level domain, not reserved
+    "domainName": "myschool.com" // required, string — cleaned first (see Behaviour), then: a full domain (at least two dot-separated parts, not just an ending like co.in), each part only a-z, 0-9 and "-" and starting/ending with a letter or digit, ending in a valid top-level domain, max 100 chars as saved (www. included), not reserved
   }
 }</code></pre>
 
 <h4>Behaviour</h4>
 <ul class="tight">
-  <li>Before validation, the value is trimmed and lowercased. Any scheme (<code>https://</code>), <code>user@</code>, path, query, port and trailing dot are dropped (<code>"https://MySchool.com/home"</code> → <code>"myschool.com"</code>). The cleaned value is what gets saved.</li>
+  <li>Before validation, the value is trimmed and lowercased. Any scheme (<code>https://</code>), <code>user@</code>, path, query, port and trailing dot are dropped (<code>"https://MySchool.com/home"</code> → <code>"myschool.com"</code>).</li>
+  <li>A bare domain is saved with <code>www.</code> in front: <code>myschool.com</code> → <code>www.myschool.com</code>, <code>myschool.co.in</code> → <code>www.myschool.co.in</code>. A domain that already has a host part is saved as sent: <code>www.myschool.com</code>, <code>shop.myschool.com</code>. The saved value is what every other route returns.</li>
   <li>The top-level domain must be letters only (2–63) or an <code>xn--</code> punycode TLD, so an IP address is never accepted.</li>
-  <li>When the domain has three or more parts, the first part must not be a reserved system name (e.g. <code>www.example.com</code> is refused). Reserved domains, and every name under them, are refused too.</li>
+  <li>A host part must not be a reserved system name (e.g. <code>ftp.example.com</code> or <code>mail.example.com</code> is refused); <code>www</code> is allowed. A bare ending such as <code>co.in</code> is refused. Reserved domains, and every name under them, are refused too.</li>
   <li>Allowed only when the plan's <code>customDomainAllow</code> is <code>true</code>.</li>
-  <li>Sending the institution's current custom domain changes nothing and returns <span class="status-ok">200 OK</span>.</li>
+  <li>Sending the institution's current custom domain (as saved — <code>myschool.com</code> and <code>www.myschool.com</code> are the same) changes nothing and returns <span class="status-ok">200 OK</span>.</li>
   <li>A domain used by another institution (now or earlier) is refused.</li>
   <li>Each distinct custom domain name the institution has used counts towards the plan's <code>domainChangeLimit</code>, including the first save. Going back to a name used before doesn't count again. This count is separate from the subdomain count. Once the institution has used that many names, a new name is refused. A plan with no limit allows no saves.</li>
-  <li>The previous custom domain moves to <a href="#get-domain-custom-history">GET /domain/custom/history</a>. The new custom domain becomes the current domain at once, with <code>liveStatus: "Requested"</code> and <code>liveAt: null</code>.</li>
+  <li>The previous custom domain moves to <a href="#get-domain-custom-history">GET /domain/custom/history</a>. The new custom domain becomes the current domain at once, with <code>liveStatus: "Requested"</code> and <code>liveAt: null</code>. Its DNS setup starts from scratch: <a href="#get-domain-dns">GET /domain/dns</a> returns <code>[]</code> until new records are generated, and <a href="#get-domain-dns-status">GET /domain/dns/status</a> returns <code>DNS Setup Required</code>.</li>
   <li>Every successful call marks the domain onboarding step complete (<a href="#get-onboard-domain">GET /onboard/domain</a>), even when nothing changed.</li>
 </ul>
 
@@ -502,7 +507,7 @@
 <table>
   <thead><tr><th>Status</th><th><code>code</code></th><th>Cause</th></tr></thead>
   <tbody>
-    <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing or malformed, <code>postDTO</code> missing, or the cleaned <code>postDTO.domainName</code> is empty, longer than 100 chars, not a full domain, has an invalid part or top-level domain, or is reserved. Also returned when the institution or user is not resolved.</td></tr>
+    <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing or malformed, <code>postDTO</code> missing, or the cleaned <code>postDTO.domainName</code> is empty, longer than 100 chars as saved, not a full domain, has an invalid part or top-level domain, or is reserved. Also returned when the institution or user is not resolved.</td></tr>
     <tr><td class="status-err">400</td><td><code>LIMIT_EXCEEDED</code></td><td>The plan's custom domain change limit has been reached.</td></tr>
     <tr><td class="status-err">400</td><td><code>INVALID_INPUT</code></td><td>A submitted value fails a database check constraint.</td></tr>
     <tr><td class="status-err">400</td><td><code>REQUIRED_FIELD</code></td><td><code>product</code> missing, or a required database column was left null.</td></tr>
@@ -541,6 +546,7 @@
   <li>Deletes the custom domain whether it is live or was turned off by a plan downgrade.</li>
   <li>A live custom domain moves to <a href="#get-domain-custom-history">GET /domain/custom/history</a> with <code>reason: "Deleted"</code>. One already turned off by a downgrade is in history already and is not added again.</li>
   <li>The subdomain becomes the current domain (see <a href="#get-domain-status">GET /domain/status</a>). With no subdomain, the institution has no domain and the domain onboarding step goes back to <code>false</code> (<a href="#get-onboard-domain">GET /onboard/domain</a>).</li>
+  <li>The custom domain's DNS records are removed with it.</li>
   <li>A later <a href="#post-domain-custom">POST /domain/custom</a> can set a custom domain again.</li>
 </ul>
 
@@ -564,6 +570,137 @@
 <p class="note"><strong>Side effect.</strong> When a live custom domain is deleted, the site is flagged as having unpublished changes.</p>
 <h4>Events</h4>
 <p>Fires <code>DOMAIN_CUSTOM_UPDATED</code> after every successful delete.</p>
+</details>
+
+<details id="get-domain-dns">
+<summary><span class="method">GET</span> <code>/domain/dns</code></summary>
+<p>List the DNS records the customer must set for the institution's active custom domain. Call it to show the DNS setup instructions.</p>
+
+<h4>Request</h4>
+<table>
+  <thead><tr><th>Environment</th><th>URL</th></tr></thead>
+  <tbody>
+    <tr><td>Testing</td><td><code>GET https://api-vweb.vidyaone.com/test/admin/domain/dns?product={product}</code></td></tr>
+    <tr><td>Production</td><td><code>GET https://api-vweb.vidyaone.com/admin/domain/dns?product={product}</code></td></tr>
+  </tbody>
+</table>
+
+<h4>Sample request</h4>
+<pre><code>GET /domain/dns?product=vweb</code></pre>
+
+<h4>Response — <span class="status-ok">200 OK</span></h4>
+<pre><code>{
+  "success": true,
+  "message": null,
+  "errors": null,
+  "data": [
+    {
+      "customDnsId": 1,
+      "customDomainId": 10,
+      "domainName": "www.myschool.com",
+      "dnsType": "CNAME",
+      "dnsHost": "www",
+      "dnsValue": "d1234abcd.cloudfront.net",
+      "ttl": 3600,
+      "status": null
+    }
+  ]
+}</code></pre>
+<p class="small">Only the active custom domain's active records are returned, ordered by <code>customDnsId</code> (oldest first). <code>status</code> may be <code>null</code>. <code>data</code> is <code>[]</code> when the institution has no active custom domain (none set, deleted, or turned off by a plan downgrade) or no records yet. Unpaged.</p>
+
+<h4>Error responses</h4>
+<table>
+  <thead><tr><th>Status</th><th><code>code</code></th><th>Cause</th></tr></thead>
+  <tbody>
+    <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td>Institution not resolved.</td></tr>
+    <tr><td class="status-err">400</td><td><code>REQUIRED_FIELD</code></td><td><code>product</code> missing.</td></tr>
+    <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required.</td></tr>
+  </tbody>
+</table>
+</details>
+
+<details id="get-domain-dns-status">
+<summary><span class="method">GET</span> <code>/domain/dns/status</code></summary>
+<p>Get the DNS status of the institution's active custom domain, with the reject reason if any. Call it to show where DNS setup stands.</p>
+
+<h4>Request</h4>
+<table>
+  <thead><tr><th>Environment</th><th>URL</th></tr></thead>
+  <tbody>
+    <tr><td>Testing</td><td><code>GET https://api-vweb.vidyaone.com/test/admin/domain/dns/status?product={product}</code></td></tr>
+    <tr><td>Production</td><td><code>GET https://api-vweb.vidyaone.com/admin/domain/dns/status?product={product}</code></td></tr>
+  </tbody>
+</table>
+
+<h4>Sample request</h4>
+<pre><code>GET /domain/dns/status?product=vweb</code></pre>
+
+<h4>Response — <span class="status-ok">200 OK</span></h4>
+<pre><code>{
+  "success": true,
+  "message": null,
+  "errors": null,
+  "data": {
+    "dnsStatus": "Verification Pending",
+    "dnsRejectReason": null
+  }
+}</code></pre>
+<p class="small"><code>dnsStatus</code> is one of: <code>DNS Setup Required</code>, <code>Verification Pending</code>, <code>Expired or Rejected</code>, <code>Verified and Connected</code>. <code>dnsRejectReason</code> is set when the DNS was rejected, otherwise <code>null</code>.</p>
+
+<h4>Error responses</h4>
+<table>
+  <thead><tr><th>Status</th><th><code>code</code></th><th>Cause</th></tr></thead>
+  <tbody>
+    <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td>Institution not resolved.</td></tr>
+    <tr><td class="status-err">400</td><td><code>REQUIRED_FIELD</code></td><td><code>product</code> missing.</td></tr>
+    <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required.</td></tr>
+    <tr><td class="status-err">404</td><td><code>RECORD_NOT_FOUND</code></td><td>The institution has no active custom domain (none set, deleted, or turned off by a plan downgrade).</td></tr>
+  </tbody>
+</table>
+</details>
+
+<details id="post-domain-dns-recreate">
+<summary><span class="method">POST</span> <code>/domain/dns/recreate</code></summary>
+<p>Restart DNS setup for the institution's active custom domain, so new DNS records are generated. Call it when the customer wants to set up DNS again.</p>
+
+<h4>Request</h4>
+<table>
+  <thead><tr><th>Environment</th><th>URL</th></tr></thead>
+  <tbody>
+    <tr><td>Testing</td><td><code>POST https://api-vweb.vidyaone.com/test/admin/domain/dns/recreate?product={product}</code></td></tr>
+    <tr><td>Production</td><td><code>POST https://api-vweb.vidyaone.com/admin/domain/dns/recreate?product={product}</code></td></tr>
+  </tbody>
+</table>
+<p class="small">Headers: <code>Idempotency-Key</code>. No body.</p>
+
+<h4>Sample request</h4>
+<pre><code>POST /domain/dns/recreate?product=vweb</code></pre>
+
+<h4>Behaviour</h4>
+<ul class="tight">
+  <li>The custom domain goes back to <code>liveStatus: "Requested"</code> and <code>liveAt: null</code> (<a href="#get-domain-status">GET /domain/status</a>), and its DNS status to <code>DNS Setup Required</code> (<a href="#get-domain-dns-status">GET /domain/dns/status</a>).</li>
+  <li>Its current DNS records are removed — <a href="#get-domain-dns">GET /domain/dns</a> returns <code>[]</code> until new records are generated.</li>
+  <li>The domain name itself does not change and no history entry is added.</li>
+</ul>
+
+<h4>Response — <span class="status-ok">200 OK</span></h4>
+<pre><code>{ "success": true, "message": null, "errors": null, "data": true }</code></pre>
+
+<h4>Error responses</h4>
+<table>
+  <thead><tr><th>Status</th><th><code>code</code></th><th>Cause</th></tr></thead>
+  <tbody>
+    <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td>Institution not resolved.</td></tr>
+    <tr><td class="status-err">400</td><td><code>INVALID_INPUT</code></td><td>A value fails a database check constraint.</td></tr>
+    <tr><td class="status-err">400</td><td><code>REQUIRED_FIELD</code></td><td><code>product</code> missing, or a required database column was left null.</td></tr>
+    <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required.</td></tr>
+    <tr><td class="status-err">404</td><td><code>RECORD_NOT_FOUND</code></td><td>The institution has no active custom domain (none set, deleted, or turned off by a plan downgrade).</td></tr>
+    <tr><td class="status-err">409</td><td><code>DUPLICATE_RECORD</code></td><td>Unique-constraint conflict on save.</td></tr>
+    <tr><td class="status-err">409</td><td><code>FOREIGN_KEY_VIOLATION</code></td><td>A referenced record does not exist.</td></tr>
+  </tbody>
+</table>
+<p class="note"><strong>Idempotency.</strong> Sending the same <code>Idempotency-Key</code> again returns <span class="status-ok">200 OK</span> <code>data: true</code> and resets the DNS setup again — the end state is the same (DNS setup required, no records).</p>
+<p class="note"><strong>Side effect.</strong> The site is flagged as having unpublished changes.</p>
 </details>
 
 <details id="get-domain-sub-history">
@@ -593,7 +730,7 @@
     "records": [
       {
         "subDomainHistoryId": 1,
-        "subDomain": "oldschool",
+        "subDomain": "oldschool.edusite.in",
         "creatorUserId": 12,
         "liveAt": "2026-11-20T08:00:00+00:00",
         "liveStatus": "Live",
@@ -651,7 +788,7 @@
     "records": [
       {
         "customDomainHistoryId": 1,
-        "domainName": "oldschool.com",
+        "domainName": "www.oldschool.com",
         "creatorUserId": 12,
         "liveAt": null,
         "liveStatus": "Requested",

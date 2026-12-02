@@ -208,6 +208,71 @@
           "response": []
         },
         {
+          "name": "List custom domain DNS records",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}domain/dns?product={{product}}",
+              "host": [
+                "{{baseUrl}}domain/dns"
+              ],
+              "query": [
+                {
+                  "key": "product",
+                  "value": "{{product}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get custom domain DNS status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}domain/dns/status?product={{product}}",
+              "host": [
+                "{{baseUrl}}domain/dns/status"
+              ],
+              "query": [
+                {
+                  "key": "product",
+                  "value": "{{product}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Recreate custom domain DNS",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}domain/dns/recreate?product={{product}}",
+              "host": [
+                "{{baseUrl}}domain/dns/recreate"
+              ],
+              "query": [
+                {
+                  "key": "product",
+                  "value": "{{product}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "List subdomain history",
           "request": {
             "method": "GET",
