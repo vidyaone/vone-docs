@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIDYAOne — Global internal APIs</title>
+<style>
+  :root { --accent:#2563eb; --line:#e5e7eb; --bg:#fafafa; --fg:#1f2937; --muted:#6b7280; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:2.5rem 1.25rem 4rem; background:var(--bg); color:var(--fg);
+         font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+         line-height:1.55; }
+  .wrap { max-width:1200px; margin:0 auto; }
+  h1 { font-size:1.6rem; margin:0 0 .25rem; }
+  .meta { color:var(--muted); font-size:.9rem; margin-bottom:1.5rem; }
+  .nav { font-size:.85rem; margin-bottom:2rem; padding-bottom:1rem; border-bottom:1px solid var(--line); }
+  .nav a { color:var(--accent); text-decoration:none; }
+  .nav a:hover { text-decoration:underline; }
+  table { width:100%; border-collapse:collapse; }
+  h2 { font-size:1.15rem; margin:2rem 0 .5rem; }
+  .badge { font-size:.75rem; background:#eef2ff; color:var(--accent); border-radius:999px;
+           padding:.1rem .5rem; vertical-align:middle; margin-left:.4rem; }
+  tr.head th { text-align:left; font-size:.75rem; text-transform:uppercase; letter-spacing:.04em;
+               color:var(--muted); border-bottom:1px solid var(--line); padding:.4rem .5rem; }
+  td { padding:.45rem .5rem; border-bottom:1px solid var(--line); vertical-align:top; font-size:.9rem; }
+  td.num { color:var(--muted); width:2rem; }
+  td.loc { white-space:nowrap; }
+  code { background:#f3f4f6; border:1px solid var(--line); border-radius:4px; padding:.05rem .35rem;
+         font-size:.82rem; }
+  .tag { font-size:.72rem; font-weight:600; border-radius:4px; padding:.1rem .4rem; }
+  .tag.internal { background:#eff6ff; color:#1d4ed8; }
+  .tag.scanner { background:#f5f3ff; color:#6d28d9; }
+  .tag.note { background:#f0fdf4; color:#15803d; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>VIDYAOne — Global internal APIs</h1>
+  <div class="meta">Cross-project · last updated 2026-12-02 · 8 items (1 scanner, 7 internal, 0 notes) across 1 project</div>
+  <div class="nav"><a href="#vWebsite/vWebsite-AdminAPI">vWebsite/vWebsite-AdminAPI</a></div>
+  <table>
+    <tr class="proj"><td colspan="8"><h2 id="vWebsite/vWebsite-AdminAPI">vWebsite/vWebsite-AdminAPI <span class="badge">8</span></h2></td></tr><tr class="head"><th>#</th><th>Kind</th><th>Method</th><th>Route</th><th>Purpose</th><th>Input</th><th>Response</th><th>Location</th></tr>
+    <tr><td class=num>1</td><td><span class="tag scanner">SCANNER</span></td><td>POST</td><td class=loc><code>/internal/scanner/plugin/expire</code></td><td>Deactivates the expired plugins (paid or trial) of at most <code>instLimit</code> institutions, most overdue first; per affected institution: data-change flag + plugin export (only if a deactivated plugin was displayed) and one <code>PLUGIN_STATUS_UPDATED</code> notification. Call again while <code>hasMore</code> is true.</td><td>body <code>postDTO</code> (required) · <code>postDTO.instLimit</code> int, required, 1–500</td><td><code>institutionsProcessed</code> int · <code>pluginsDeactivated</code> int · <code>hasMore</code> bool</td><td class=loc><code>AdminAPI.Web/src/AdminAPI.Web/Controllers/InternalController.cs:127</code></td></tr>
+    <tr><td class=num>2</td><td><span class="tag internal">INTERNAL</span></td><td>POST</td><td class=loc><code>/internal/firstsetup/module</code></td><td>First-setup module save for an institution — same items and rules as POST /module; sets setup-module + data-change flags.</td><td>body <code>postDTO</code> (required) · <code>postDTO.instSaaSId</code> int64, &gt; 0 · <code>postDTO.items</code> array, 1–100 items, no nulls · <code>items[].moduleName</code> string, required · <code>items[].websiteDisplay</code> bool, required</td><td>bool (<code>data</code>)</td><td class=loc><code>AdminAPI.Web/src/AdminAPI.Web/Controllers/InternalController.cs:95</code></td></tr>
+    <tr><td class=num>3</td><td><span class="tag internal">INTERNAL</span></td><td>POST</td><td class=loc><code>/internal/firstsetup/page</code></td><td>First-setup page save for an institution — same items and rules as POST /page; page export, then setup-module + data-change flags if anything changed.</td><td>body <code>postDTO</code> (required) · <code>postDTO.instSaaSId</code> int64, &gt; 0 · <code>postDTO.items</code> array, 1–100 items, no nulls · <code>items[].pageName</code> string, required · <code>items[].moduleName</code> string, required · <code>items[].websiteDisplay</code> bool, required</td><td>bool (<code>data</code>)</td><td class=loc><code>AdminAPI.Web/src/AdminAPI.Web/Controllers/InternalController.cs:109</code></td></tr>
+    <tr><td class=num>4</td><td><span class="tag internal">INTERNAL</span></td><td>POST</td><td class=loc><code>/internal/order/plugin</code></td><td>Saves a paid plugin order for an institution (order id, plan start, paid, not trial); if it became visible: data-change flag + plugin export.</td><td>body <code>postDTO</code> (required) · <code>postDTO.instSaaSId</code> int64, &gt; 0 · <code>postDTO.pluginId</code> int, &gt; 0 · <code>postDTO.orderId</code> int64, &gt; 0 · <code>postDTO.planStartDate</code> date-time, required, UTC (+00:00)</td><td>bool (<code>data</code>)</td><td class=loc><code>AdminAPI.Web/src/AdminAPI.Web/Controllers/InternalController.cs:39</code></td></tr>
+    <tr><td class=num>5</td><td><span class="tag internal">INTERNAL</span></td><td>POST</td><td class=loc><code>/internal/order/template</code></td><td>Records a paid template order for an institution and makes it the current template; sets setup-template flag, and data-change flag if the template changed.</td><td>body <code>postDTO</code> (required) · <code>postDTO.instSaaSId</code> int64, &gt; 0 · <code>postDTO.templateId</code> int, &gt; 0 · <code>postDTO.orderId</code> int64, &gt; 0</td><td>bool (<code>data</code>)</td><td class=loc><code>AdminAPI.Web/src/AdminAPI.Web/Controllers/InternalController.cs:25</code></td></tr>
+    <tr><td class=num>6</td><td><span class="tag internal">INTERNAL</span></td><td>POST</td><td class=loc><code>/internal/plan/downgrade/domain</code></td><td>Applies the institution's current plan to its domains: a custom domain no longer allowed is set inactive (site falls back to the subdomain); is_setup_domain follows whether a subdomain exists.</td><td>body <code>postDTO</code> (required) · <code>postDTO.instSaaSId</code> int64, &gt; 0</td><td><code>customDomainAllow</code> bool · <code>deactivatedCustomDomain</code> string|null · <code>hasSubDomain</code> bool · <code>isSetupDomain</code> bool|null</td><td class=loc><code>AdminAPI.Web/src/AdminAPI.Web/Controllers/InternalController.cs:81</code></td></tr>
+    <tr><td class=num>7</td><td><span class="tag internal">INTERNAL</span></td><td>POST</td><td class=loc><code>/internal/plan/downgrade/module</code></td><td>Brings an institution's enabled modules down to its current plan limit (latest first, mandatory modules skipped).</td><td>body <code>postDTO</code> (required) · <code>postDTO.instSaaSId</code> int64, &gt; 0</td><td><code>limit</code> int (-2 = unlimited) · <code>enabledBefore</code> int · <code>enabledAfter</code> int · <code>disabledModules</code> string[]</td><td class=loc><code>AdminAPI.Web/src/AdminAPI.Web/Controllers/InternalController.cs:67</code></td></tr>
+    <tr><td class=num>8</td><td><span class="tag internal">INTERNAL</span></td><td>GET</td><td class=loc><code>/internal/plan/expired/plugin</code></td><td>Lists all of an institution's expired plugins (active or already deactivated), latest expired first — unpaged.</td><td>query <code>instSaaSId</code> int64, required, &gt; 0</td><td>array of <code>saaSPluginId</code>, <code>pluginId</code>, <code>pluginCode</code>, <code>pluginName</code>, <code>pluginDescription</code>, <code>pluginIcon</code>, <code>pluginWebsite</code>, <code>productCode</code>, <code>isPaid</code>, <code>isTrial</code>, <code>planType</code>, <code>websiteDisplay</code>, <code>planStartDate</code>, <code>planEndDate</code>, <code>remainingDays</code>, <code>planStatus</code></td><td class=loc><code>AdminAPI.Web/src/AdminAPI.Web/Controllers/InternalController.cs:53</code></td></tr>
+  </table>
+</div>
+</body>
+</html>
