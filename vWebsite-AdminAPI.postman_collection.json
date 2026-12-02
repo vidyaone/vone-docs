@@ -273,6 +273,44 @@
           "response": []
         },
         {
+          "name": "Set custom domain DNS user setup",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}domain/dns/usersetup?product={{product}}",
+              "host": [
+                "{{baseUrl}}domain/dns/usersetup"
+              ],
+              "query": [
+                {
+                  "key": "product",
+                  "value": "{{product}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"putDTO\": {\n    \"isUserDnsSetup\": true\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
           "name": "List subdomain history",
           "request": {
             "method": "GET",

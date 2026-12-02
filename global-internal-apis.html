@@ -38,6 +38,9 @@
   .req { color:var(--accent); font-weight:600; }
   .ok { color:var(--ok); font-weight:700; }
   .err { color:var(--err); font-weight:700; }
+  .submenu li.group { font-size:.72rem; font-weight:700; color:var(--muted); text-transform:uppercase;
+                      letter-spacing:.04em; padding-top:.5rem; }
+  .submenu li.group:first-child { padding-top:0; }
   .tag { font-size:.7rem; font-weight:600; margin-left:.5rem; vertical-align:middle; }
   .tag.scanner { color:#6d28d9; }
   .tag.internal { color:#1d4ed8; }
@@ -52,7 +55,14 @@
   <div class="menu">
     <a href="#vWebsite/vWebsite-AdminAPI">vWebsite-AdminAPI</a>
     <ul class="submenu">
-      <li><a href="#adminapi-post-scanner-plugin-expire">POST /internal/scanner/plugin/expire</a></li>
+      <li class="group">Scanner</li>
+      <li><a href="#adminapi-get-scanner-domain-dns">GET /internal/scanner/domain/dns</a></li>
+      <li><a href="#adminapi-post-scanner-domain-dns">POST /internal/scanner/domain/dns</a></li>
+      <li><a href="#adminapi-get-scanner-domain-dns-verification">GET /internal/scanner/domain/dns/verification</a></li>
+      <li><a href="#adminapi-post-scanner-domain-dns-verification">POST /internal/scanner/domain/dns/verification</a></li>
+      <li><a href="#adminapi-get-scanner-plugin-expired">GET /internal/scanner/plugin/expired</a></li>
+      <li><a href="#adminapi-post-scanner-plugin-expired">POST /internal/scanner/plugin/expired</a></li>
+      <li class="group">Internal</li>
       <li><a href="#adminapi-post-firstsetup-module">POST /internal/firstsetup/module</a></li>
       <li><a href="#adminapi-post-firstsetup-page">POST /internal/firstsetup/page</a></li>
       <li><a href="#adminapi-post-order-plugin">POST /internal/order/plugin</a></li>
@@ -66,7 +76,7 @@
 
 <main>
 <h1>VIDYAOne — Global internal APIs</h1>
-<p class="meta">Cross-project · last updated 2026-12-02 · 8 routes (1 scanner, 7 internal) · 0 notes across 1 project</p>
+<p class="meta">Cross-project · last updated 2026-12-03 · 13 routes (6 scanner, 7 internal) · 0 notes across 1 project</p>
 
 <section id="common-rules">
 <h2>Common rules</h2>
@@ -119,18 +129,70 @@
 
 <h3>Scanner routes</h3>
 
-<details id="adminapi-post-scanner-plugin-expire">
-<summary><code>POST /internal/scanner/plugin/expire</code><span class="tag scanner">SCANNER</span></summary>
+<details id="adminapi-get-scanner-domain-dns">
+<summary><code>GET /internal/scanner/domain/dns</code><span class="tag scanner">SCANNER</span></summary>
 <div>
-<p>Deactivates the expired plugins (paid or trial) of a batch of institutions, most overdue first.</p>
+<p>Lists every active custom domain whose DNS records have not been generated yet, oldest first.</p>
 
 <h4>Request</h4>
-<p><strong>POST</strong> <code>/internal/scanner/plugin/expire</code> · headers <strong>Content-Type</strong>, <strong>Idempotency-Key</strong>. No query params.</p>
+<p><strong>GET</strong> <code>/internal/scanner/domain/dns</code>. No params, no body.</p>
+
+<h4>Sample request</h4>
+<pre>GET /internal/scanner/domain/dns   // no params</pre>
+
+<h4>Response</h4>
+<p><span class="ok">200</span> — <code>data</code> is an array (empty when nothing matches), unpaged.</p>
+<table>
+  <tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
+  <tr><td><strong>customDomainId</strong></td><td>integer</td><td>Custom domain id — send it back in the matching POST.</td></tr>
+  <tr><td><strong>instSaaSId</strong></td><td>integer</td><td>Institution SaaS id.</td></tr>
+  <tr><td><strong>domainName</strong></td><td>string</td><td>Custom domain as stored (e.g. <code>www.sampleschool.in</code>).</td></tr>
+</table>
+<pre>{
+  "success": true,
+  "message": "",
+  "errors": null,
+  "data": [
+    { "customDomainId": 881, "instSaaSId": 90417, "domainName": "www.sampleschool.in" }
+  ]
+}</pre>
+
+<h4>Behaviour</h4>
+<ul>
+  <li>Listed: active custom domains with no DNS data generated yet — a newly saved custom domain, a renamed one, one re-saved after a plan upgrade, or one reset with a DNS recreate.</li>
+  <li>Not listed: deleted domains, domains turned off by a plan downgrade, domains whose DNS data is already generated.</li>
+  <li>Order: oldest last update first, then <code>customDomainId</code>.</li>
+  <li>Read-only; a domain leaves the list once its DNS data is saved through <code>POST /internal/scanner/domain/dns</code>.</li>
+</ul>
+</div>
+</details>
+
+<details id="adminapi-post-scanner-domain-dns">
+<summary><code>POST /internal/scanner/domain/dns</code><span class="tag scanner">SCANNER</span></summary>
+<div>
+<p>Saves generated DNS records for several custom domains in one call.</p>
+
+<h4>Request</h4>
+<p><strong>POST</strong> <code>/internal/scanner/domain/dns</code> · headers <strong>Content-Type</strong>, <strong>Idempotency-Key</strong>. No query params.</p>
 
 <h4>Sample request</h4>
 <pre>{
-  "postDTO": {              // required object
-    "instLimit": 100        // required, integer, 1–500 — max institutions handled in this call
+  "postDTO": {                                  // required object
+    "items": [                                  // required, array, at least 1; customDomainId must not repeat
+      {
+        "customDomainId": 881,                  // required, integer (int64), &gt; 0
+        "instSaaSId": 90417,                    // required, integer (int64), &gt; 0
+        "records": [                            // required, array, at least 1, no null items
+          {
+            "dnsType": "CNAME",                 // required, string
+            "dnsHost": "www",                   // required, string
+            "dnsValue": "d1abcd.cloudfront.net", // required, string
+            "ttl": 3600,                        // required, integer, &gt; 0
+            "status": "Pending"                 // required, string
+          }
+        ]
+      }
+    ]
   }
 }</pre>
 
@@ -138,32 +200,225 @@
 <p><span class="ok">200</span></p>
 <table>
   <tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
-  <tr><td><strong>institutionsProcessed</strong></td><td>integer</td><td>Institutions handled in this call.</td></tr>
-  <tr><td><strong>pluginsDeactivated</strong></td><td>integer</td><td>Plugins actually set inactive.</td></tr>
-  <tr><td><strong>hasMore</strong></td><td>boolean</td><td><code>true</code> — other institutions still have expired active plugins.</td></tr>
+  <tr><td><strong>updated</strong></td><td>integer[]</td><td>Custom domain ids whose DNS data was saved.</td></tr>
+  <tr><td><strong>skipped</strong></td><td>object[]</td><td><code>{ customDomainId, reason }</code> for each item not saved.</td></tr>
 </table>
 <pre>{
   "success": true,
   "message": "",
   "errors": null,
-  "data": { "institutionsProcessed": 100, "pluginsDeactivated": 137, "hasMore": true }
+  "data": {
+    "updated": [881],
+    "skipped": [ { "customDomainId": 902, "reason": "Custom domain not found or not active." } ]
+  }
 }</pre>
 <table>
   <tr><th>Status</th><th>code</th><th>Condition</th></tr>
-  <tr><td class="err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing; <code>instLimit</code> not between 1 and 500.</td></tr>
+  <tr><td class="err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing; <code>items</code> empty or a repeated <code>customDomainId</code>; a null item or record; an id ≤ 0; <code>records</code> empty; <code>dnsType</code>, <code>dnsHost</code>, <code>dnsValue</code> or <code>status</code> empty; <code>ttl</code> ≤ 0.</td></tr>
 </table>
 
 <h4>Behaviour</h4>
 <ul>
-  <li>Picks institutions that have active plugins whose plan status is expired, ordered by their oldest plan end date (oldest first), up to <code>instLimit</code>. All expired plugins of a picked institution are handled in the same call.</li>
-  <li>Each plugin is set inactive; its website display setting is kept, so a later renewal brings it back as it was. A plugin renewed while the call runs is left active.</li>
-  <li>For each institution where a deactivated plugin was shown on the website: the site is flagged as changed (needs re-publish) and its plugin configuration is rebuilt.</li>
-  <li>Batching: call again while <code>hasMore</code> is <code>true</code>. Nothing expired → <span class="ok">200</span> with <code>0</code>, <code>0</code>, <code>false</code>.</li>
-  <li>Safe to repeat: plugins already deactivated are not picked again.</li>
+  <li>Each item is handled on its own: a domain that is not the institution's active custom domain, or that fails to save, is returned in <code>skipped</code> with a reason; the others are still saved.</li>
+  <li>For each saved domain: every DNS/SSL verification step is reset, DNS data and SSL are marked as generated now, and its DNS records are replaced by the ones sent. The domain's live status is not changed.</li>
+  <li>The domain then leaves <code>GET /internal/scanner/domain/dns</code>.</li>
+  <li>Repeat with the same body → <span class="ok">200</span>; the domains are set up again (verification reset again, records replaced again) and the event fires again.</li>
 </ul>
 
 <h4>Events</h4>
-<p>Fires <code>PLUGIN_STATUS_UPDATED</code> once per institution that had plugins deactivated in the call.</p>
+<p>Fires <code>DOMAIN_CUSTOM_UPDATED</code> once per domain in <code>updated</code>.</p>
+</div>
+</details>
+
+<details id="adminapi-get-scanner-domain-dns-verification">
+<summary><code>GET /internal/scanner/domain/dns/verification</code><span class="tag scanner">SCANNER</span></summary>
+<div>
+<p>Lists every active custom domain whose DNS is waiting for verification, oldest first.</p>
+
+<h4>Request</h4>
+<p><strong>GET</strong> <code>/internal/scanner/domain/dns/verification</code>. No params, no body.</p>
+
+<h4>Sample request</h4>
+<pre>GET /internal/scanner/domain/dns/verification   // no params</pre>
+
+<h4>Response</h4>
+<p><span class="ok">200</span> — <code>data</code> is an array (empty when nothing matches), unpaged.</p>
+<table>
+  <tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
+  <tr><td><strong>customDomainId</strong></td><td>integer</td><td>Custom domain id — send it back in the matching POST.</td></tr>
+  <tr><td><strong>instSaaSId</strong></td><td>integer</td><td>Institution SaaS id.</td></tr>
+  <tr><td><strong>domainName</strong></td><td>string</td><td>Custom domain as stored (e.g. <code>www.sampleschool.in</code>).</td></tr>
+</table>
+<pre>{
+  "success": true,
+  "message": "",
+  "errors": null,
+  "data": [
+    { "customDomainId": 881, "instSaaSId": 90417, "domainName": "www.sampleschool.in" }
+  ]
+}</pre>
+
+<h4>Behaviour</h4>
+<ul>
+  <li>Listed: active custom domains whose DNS setup the customer marked as done, not rejected, not expired, and not yet fully verified (DNS, SSL and redirect). Partly verified domains stay listed.</li>
+  <li>Not listed: deleted or downgraded domains, domains not yet marked as set up, rejected or expired domains, live (fully verified) domains.</li>
+  <li>Order: oldest setup confirmation first, then <code>customDomainId</code>.</li>
+  <li>Read-only.</li>
+</ul>
+</div>
+</details>
+
+<details id="adminapi-post-scanner-domain-dns-verification">
+<summary><code>POST /internal/scanner/domain/dns/verification</code><span class="tag scanner">SCANNER</span></summary>
+<div>
+<p>Saves DNS verification results for several custom domains; a domain with every step verified goes live.</p>
+
+<h4>Request</h4>
+<p><strong>POST</strong> <code>/internal/scanner/domain/dns/verification</code> · headers <strong>Content-Type</strong>, <strong>Idempotency-Key</strong>. No query params.</p>
+
+<h4>Sample request</h4>
+<pre>{
+  "postDTO": {                        // required object
+    "items": [                        // required, array, at least 1; customDomainId must not repeat
+      {
+        "customDomainId": 881,        // required, integer (int64), &gt; 0
+        "instSaaSId": 90417,          // required, integer (int64), &gt; 0
+        "isDnsVerified": true,        // required, boolean
+        "isSslVerified": true,        // required, boolean
+        "isRedirectFound": false,     // required, boolean
+        "isRejected": false,          // required, boolean — cannot be true together with isExpired
+        "isExpired": false,           // required, boolean
+        "reason": null,               // conditional, string — required when isRejected or isExpired is true
+        "records": [                  // optional, array, default [] — no null items; dnsType + dnsHost must not repeat
+          {
+            "dnsType": "CNAME",       // required, string
+            "dnsHost": "www",         // required, string
+            "status": "Verified"      // required, string — new status of the matching record(s)
+          }
+        ]
+      }
+    ]
+  }
+}</pre>
+
+<h4>Response</h4>
+<p><span class="ok">200</span></p>
+<table>
+  <tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
+  <tr><td><strong>updated</strong></td><td>integer[]</td><td>Custom domain ids whose result was saved.</td></tr>
+  <tr><td><strong>skipped</strong></td><td>object[]</td><td><code>{ customDomainId, reason }</code> for each item not saved.</td></tr>
+  <tr><td><strong>unmatchedRecords</strong></td><td>object[]</td><td><code>{ customDomainId, dnsType, dnsHost }</code> — records sent for a saved domain that matched no active DNS record.</td></tr>
+</table>
+<pre>{
+  "success": true,
+  "message": "",
+  "errors": null,
+  "data": {
+    "updated": [881],
+    "skipped": [ { "customDomainId": 902, "reason": "Custom domain is not pending verification." } ],
+    "unmatchedRecords": []
+  }
+}</pre>
+<table>
+  <tr><th>Status</th><th>code</th><th>Condition</th></tr>
+  <tr><td class="err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing; <code>items</code> empty or a repeated <code>customDomainId</code>; a null item or record; an id ≤ 0; a flag missing or null; <code>isRejected</code> and <code>isExpired</code> both true; <code>reason</code> empty while either is true; a record field empty; a repeated <code>dnsType</code> + <code>dnsHost</code>.</td></tr>
+</table>
+
+<h4>Behaviour</h4>
+<ul>
+  <li>Each item is handled on its own; a domain that is no longer waiting for verification (or fails to save) is returned in <code>skipped</code>.</li>
+  <li>Each verification flag: <code>true</code> records the step as verified (an earlier verification time is kept), <code>false</code> clears it.</li>
+  <li><code>isRejected</code> / <code>isExpired</code>: the DNS setup is marked rejected / expired with <code>reason</code>; the domain leaves the verification list and only a DNS recreate starts it again.</li>
+  <li>DNS, SSL and redirect all verified (and not rejected/expired): the domain goes live — live status <code>Live</code>, live time now, the site is flagged as changed and its domain configuration is rebuilt.</li>
+  <li>Each record in <code>records</code> sets the status of the domain's active DNS record(s) with that type and host.</li>
+  <li>Repeat with the same body → <span class="ok">200</span>; a domain that went live, was rejected or expired is now skipped, a partly verified one is saved again (unchanged).</li>
+</ul>
+
+<h4>Events</h4>
+<p>Fires <code>DOMAIN_CUSTOM_UPDATED</code> for each domain that went live, was rejected, or expired. A partial verification fires nothing.</p>
+</div>
+</details>
+
+<details id="adminapi-get-scanner-plugin-expired">
+<summary><code>GET /internal/scanner/plugin/expired</code><span class="tag scanner">SCANNER</span></summary>
+<div>
+<p>Lists every institution that has expired plugins still active, each item ready to post to <code>POST /internal/scanner/plugin/expired</code>.</p>
+
+<h4>Request</h4>
+<p><strong>GET</strong> <code>/internal/scanner/plugin/expired</code>. No params, no body.</p>
+
+<h4>Sample request</h4>
+<pre>GET /internal/scanner/plugin/expired   // no params</pre>
+
+<h4>Response</h4>
+<p><span class="ok">200</span> — <code>data</code> is an array (empty when nothing has expired), unpaged.</p>
+<table>
+  <tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
+  <tr><td><strong>instSaaSId</strong></td><td>integer</td><td>Institution SaaS id.</td></tr>
+  <tr><td><strong>saaSPluginIds</strong></td><td>integer[]</td><td>The institution's expired, still-active plugin record ids, ascending.</td></tr>
+</table>
+<pre>{
+  "success": true,
+  "message": "",
+  "errors": null,
+  "data": [
+    { "instSaaSId": 90417, "saaSPluginIds": [31842, 31843] }
+  ]
+}</pre>
+
+<h4>Behaviour</h4>
+<ul>
+  <li>Order: institutions with the oldest plan end date first, then <code>instSaaSId</code>.</li>
+  <li>Read-only; an institution leaves the list once its plugins are deactivated.</li>
+</ul>
+</div>
+</details>
+
+<details id="adminapi-post-scanner-plugin-expired">
+<summary><code>POST /internal/scanner/plugin/expired</code><span class="tag scanner">SCANNER</span></summary>
+<div>
+<p>Deactivates the given expired plugins of one institution.</p>
+
+<h4>Request</h4>
+<p><strong>POST</strong> <code>/internal/scanner/plugin/expired</code> · headers <strong>Content-Type</strong>, <strong>Idempotency-Key</strong>. No query params.</p>
+
+<h4>Sample request</h4>
+<pre>{
+  "postDTO": {                           // required object — one item from GET /internal/scanner/plugin/expired
+    "instSaaSId": 90417,                 // required, integer (int64), &gt; 0
+    "saaSPluginIds": [31842, 31843]      // required, array of integer (int64), at least 1, each &gt; 0, no duplicates
+  }
+}</pre>
+
+<h4>Response</h4>
+<p><span class="ok">200</span></p>
+<table>
+  <tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
+  <tr><td><strong>instSaaSId</strong></td><td>integer</td><td>The institution from the request.</td></tr>
+  <tr><td><strong>deactivatedIds</strong></td><td>integer[]</td><td>Plugin record ids set inactive by this call.</td></tr>
+  <tr><td><strong>skippedIds</strong></td><td>integer[]</td><td>The other requested ids — not this institution's, not expired, already inactive, or renewed meanwhile.</td></tr>
+</table>
+<pre>{
+  "success": true,
+  "message": "",
+  "errors": null,
+  "data": { "instSaaSId": 90417, "deactivatedIds": [31842], "skippedIds": [31843] }
+}</pre>
+<table>
+  <tr><th>Status</th><th>code</th><th>Condition</th></tr>
+  <tr><td class="err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing; <code>instSaaSId</code> ≤ 0; <code>saaSPluginIds</code> empty, an id ≤ 0, or a duplicate id.</td></tr>
+</table>
+
+<h4>Behaviour</h4>
+<ul>
+  <li>Only the institution's active plugins whose plan is still expired are deactivated; their website display setting is kept, so a renewal brings them back as they were.</li>
+  <li>When a deactivated plugin was shown on the website: the site is flagged as changed and its plugin configuration is rebuilt.</li>
+  <li>An unknown institution returns <span class="ok">200</span> with every id skipped.</li>
+  <li>Repeat with the same body → <span class="ok">200</span> with <code>deactivatedIds: []</code>; nothing changes, no event.</li>
+</ul>
+
+<h4>Events</h4>
+<p>Fires <code>PLUGIN_STATUS_UPDATED</code> once when at least one plugin was deactivated.</p>
 </div>
 </details>
 

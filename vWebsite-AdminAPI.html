@@ -95,6 +95,7 @@
       <li><a href="#get-domain-dns"><code>GET /domain/dns</code></a></li>
       <li><a href="#get-domain-dns-status"><code>GET /domain/dns/status</code></a></li>
       <li><a href="#post-domain-dns-recreate"><code>POST /domain/dns/recreate</code></a></li>
+      <li><a href="#put-domain-dns-usersetup"><code>PUT /domain/dns/usersetup</code></a></li>
       <li><a href="#get-domain-sub-history"><code>GET /domain/sub/history</code></a></li>
       <li><a href="#get-domain-custom-history"><code>GET /domain/custom/history</code></a></li>
     </ul>
@@ -226,12 +227,12 @@
     <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required — missing or invalid session.</td></tr>
     <tr><td class="status-err">403</td><td><code>FORBIDDEN</code></td><td>The request targets something the caller may not change — e.g. a system-generated file on <a href="#post-data">POST /data</a>, or a custom domain the plan doesn't allow (<a href="#post-domain-custom">POST /domain/custom</a>).</td></tr>
     <tr><td class="status-err">403</td><td><code>EXPIRED</code></td><td>The plugin's trial or plan has expired (<a href="#post-plugin">POST /plugin</a>, <a href="#put-plugin-websitedisplay">PUT /plugin/websitedisplay</a>).</td></tr>
-    <tr><td class="status-err">404</td><td><code>RECORD_NOT_FOUND</code></td><td>The requested file, module, page, plan or institution does not exist; a submitted module/page name (or pairing) is not in the lookup catalog (<a href="#get-module-list-pages">GET /module/list-pages</a>); a <code>pluginCode</code> is not a recognized plugin for the calling product, or a paid plugin has no trial (<a href="#post-plugin">POST /plugin</a>); a <code>templateCode</code> is not a recognized template for the calling product, or a paid template has not been purchased (<a href="#post-template">POST /template</a>); the plugin has not been added for this institution (<a href="#put-plugin-websitedisplay">PUT /plugin/websitedisplay</a>); the institution has no custom domain to delete (<a href="#delete-domain-custom">DELETE /domain/custom</a>); or the institution has no active custom domain (<a href="#get-domain-dns-status">GET /domain/dns/status</a>, <a href="#post-domain-dns-recreate">POST /domain/dns/recreate</a>). Not used by <a href="#onboard">Onboard</a> — those routes return <code>false</code> instead.</td></tr>
+    <tr><td class="status-err">404</td><td><code>RECORD_NOT_FOUND</code></td><td>The requested file, module, page, plan or institution does not exist; a submitted module/page name (or pairing) is not in the lookup catalog (<a href="#get-module-list-pages">GET /module/list-pages</a>); a <code>pluginCode</code> is not a recognized plugin for the calling product, or a paid plugin has no trial (<a href="#post-plugin">POST /plugin</a>); a <code>templateCode</code> is not a recognized template for the calling product, or a paid template has not been purchased (<a href="#post-template">POST /template</a>); the plugin has not been added for this institution (<a href="#put-plugin-websitedisplay">PUT /plugin/websitedisplay</a>); the institution has no custom domain to delete (<a href="#delete-domain-custom">DELETE /domain/custom</a>); or the institution has no active custom domain (<a href="#get-domain-dns-status">GET /domain/dns/status</a>, <a href="#post-domain-dns-recreate">POST /domain/dns/recreate</a>, <a href="#put-domain-dns-usersetup">PUT /domain/dns/usersetup</a>). Not used by <a href="#onboard">Onboard</a> — those routes return <code>false</code> instead.</td></tr>
     <tr><td class="status-err">404</td><td><code>ROUTE_NOT_FOUND</code></td><td>No route matches the URL.</td></tr>
     <tr><td class="status-err">405</td><td><code>METHOD_NOT_ALLOWED</code></td><td>The route exists but not for this HTTP method.</td></tr>
     <tr><td class="status-err">409</td><td><code>DUPLICATE_RECORD</code></td><td>Unique-constraint conflict — e.g. a subdomain or custom domain that belongs to another institution (<a href="#post-domain-sub">POST /domain/sub</a>, <a href="#post-domain-custom">POST /domain/custom</a>).</td></tr>
     <tr><td class="status-err">409</td><td><code>FOREIGN_KEY_VIOLATION</code></td><td>A referenced record (e.g. the institution) does not exist.</td></tr>
-    <tr><td class="status-err">409</td><td><code>INVALID_STATE</code></td><td>A page is being saved with <code>websiteDisplay: true</code> while its module is disabled or not saved (<a href="#post-page">POST /page</a>); a subdomain is being set while a custom domain is live (<a href="#post-domain-sub">POST /domain/sub</a>); or the plugin is already purchased (<a href="#post-plugin">POST /plugin</a>).</td></tr>
+    <tr><td class="status-err">409</td><td><code>INVALID_STATE</code></td><td>A page is being saved with <code>websiteDisplay: true</code> while its module is disabled or not saved (<a href="#post-page">POST /page</a>); a subdomain is being set while a custom domain is live (<a href="#post-domain-sub">POST /domain/sub</a>); the plugin is already purchased (<a href="#post-plugin">POST /plugin</a>); or the custom domain's DNS setup can't be marked as done or undone in its current state (<a href="#put-domain-dns-usersetup">PUT /domain/dns/usersetup</a>).</td></tr>
     <tr><td class="status-err">499</td><td><code>REQUEST_CANCELLED</code></td><td>Client disconnected mid-request.</td></tr>
     <tr><td class="status-err">502</td><td><code>EXTERNAL_SERVICE_ERROR</code></td><td>The file storage backend failed in a way the caller did nothing to cause (access denied, a read or write failure, or no answer within 10 seconds).</td></tr>
     <tr><td class="status-err">500</td><td><code>INTERNAL_ERROR</code></td><td>Unhandled failure. Message is generic in Production.</td></tr>
@@ -392,7 +393,7 @@
     "isCustomDomain": true
   }
 }</code></pre>
-<p class="small"><code>freeDomain</code>, <code>domainChangeLimit</code> and <code>customDomainAllow</code> come from the institution's current plan and may be <code>null</code>. <code>domainName</code>, <code>liveAt</code> and <code>liveStatus</code> describe the live custom domain if there is one (<code>isCustomDomain: true</code>), otherwise the live subdomain (<code>isCustomDomain: false</code>). <code>domainName</code> is the value as saved: the full host name for a subdomain (e.g. <code>myschool.edusite.in</code>), and for a custom domain the host name with <code>www.</code> when it was saved as a bare domain (e.g. <code>www.myschool.com</code>). <code>liveStatus</code> is <code>Live</code> for a subdomain and <code>Requested</code> for a newly saved custom domain. With neither set, all three are <code>null</code> and <code>isCustomDomain</code> is <code>false</code>.</p>
+<p class="small"><code>freeDomain</code>, <code>domainChangeLimit</code> and <code>customDomainAllow</code> come from the institution's current plan and may be <code>null</code>. <code>domainName</code>, <code>liveAt</code> and <code>liveStatus</code> describe the live custom domain if there is one (<code>isCustomDomain: true</code>), otherwise the live subdomain (<code>isCustomDomain: false</code>). <code>domainName</code> is the value as saved: the full host name for a subdomain (e.g. <code>myschool.edusite.in</code>), and for a custom domain the host name with <code>www.</code> when it was saved as a bare domain (e.g. <code>www.myschool.com</code>). <code>liveStatus</code> is <code>Live</code> for a subdomain; for a custom domain it is <code>Requested</code> when saved and <code>Live</code> once its DNS, SSL and redirect are verified (<code>liveAt</code> is then set). With neither set, all three are <code>null</code> and <code>isCustomDomain</code> is <code>false</code>.</p>
 
 <h4>Error responses</h4>
 <table>
@@ -606,7 +607,7 @@
     }
   ]
 }</code></pre>
-<p class="small">Only the active custom domain's active records are returned, ordered by <code>customDnsId</code> (oldest first). <code>status</code> may be <code>null</code>. <code>data</code> is <code>[]</code> when the institution has no active custom domain (none set, deleted, or turned off by a plan downgrade) or no records yet. Unpaged.</p>
+<p class="small">Only the active custom domain's active records are returned, ordered by <code>customDnsId</code> (oldest first). <code>status</code> is the record's verification status text; it may be <code>null</code> until the record has been checked. <code>data</code> is <code>[]</code> when the institution has no active custom domain (none set, deleted, or turned off by a plan downgrade) or no records yet. Unpaged.</p>
 
 <h4>Error responses</h4>
 <table>
@@ -701,6 +702,56 @@
 </table>
 <p class="note"><strong>Idempotency.</strong> Sending the same <code>Idempotency-Key</code> again returns <span class="status-ok">200 OK</span> <code>data: true</code> and resets the DNS setup again — the end state is the same (DNS setup required, no records).</p>
 <p class="note"><strong>Side effect.</strong> The site is flagged as having unpublished changes.</p>
+</details>
+
+<details id="put-domain-dns-usersetup">
+<summary><span class="method">PUT</span> <code>/domain/dns/usersetup</code></summary>
+<p>Mark that the customer has added the DNS records at their domain registrar (<code>true</code>), or undo it (<code>false</code>). Call it when the customer confirms, or withdraws, their DNS setup.</p>
+
+<h4>Request</h4>
+<table>
+  <thead><tr><th>Environment</th><th>URL</th></tr></thead>
+  <tbody>
+    <tr><td>Testing</td><td><code>PUT https://api-vweb.vidyaone.com/test/admin/domain/dns/usersetup?product={product}</code></td></tr>
+    <tr><td>Production</td><td><code>PUT https://api-vweb.vidyaone.com/admin/domain/dns/usersetup?product={product}</code></td></tr>
+  </tbody>
+</table>
+<p class="small">Headers: <code>Content-Type: application/json</code>, <code>Idempotency-Key</code>.</p>
+
+<h4>Sample request</h4>
+<pre><code>PUT /domain/dns/usersetup?product=vweb</code></pre>
+<pre><code>{
+  "putDTO": {               // required object
+    "isUserDnsSetup": true  // required, boolean — true: DNS records added at the registrar, false: undo
+  }
+}</code></pre>
+
+<h4>Behaviour</h4>
+<ul class="tight">
+  <li>Applies to the institution's active custom domain, and only after its DNS records exist (<a href="#get-domain-dns">GET /domain/dns</a> returns them).</li>
+  <li><code>true</code> moves the DNS status to <code>Verification Pending</code> (<a href="#get-domain-dns-status">GET /domain/dns/status</a>); sending <code>true</code> again keeps the first confirmation time.</li>
+  <li><code>false</code> moves it back to <code>DNS Setup Required</code>; not allowed once the DNS is verified.</li>
+  <li>When the DNS status is <code>Expired or Rejected</code>, neither value is accepted — use <a href="#post-domain-dns-recreate">POST /domain/dns/recreate</a> to start again.</li>
+</ul>
+
+<h4>Response — <span class="status-ok">200 OK</span></h4>
+<pre><code>{ "success": true, "message": null, "errors": null, "data": true }</code></pre>
+
+<h4>Error responses</h4>
+<table>
+  <thead><tr><th>Status</th><th><code>code</code></th><th>Cause</th></tr></thead>
+  <tbody>
+    <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing or malformed, <code>putDTO</code> missing, <code>putDTO.isUserDnsSetup</code> missing or null, or institution not resolved.</td></tr>
+    <tr><td class="status-err">400</td><td><code>INVALID_INPUT</code></td><td>A value fails a database check constraint.</td></tr>
+    <tr><td class="status-err">400</td><td><code>REQUIRED_FIELD</code></td><td><code>product</code> missing, or a required database column was left null.</td></tr>
+    <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required.</td></tr>
+    <tr><td class="status-err">404</td><td><code>RECORD_NOT_FOUND</code></td><td>The institution has no active custom domain (none set, deleted, or turned off by a plan downgrade).</td></tr>
+    <tr><td class="status-err">409</td><td><code>INVALID_STATE</code></td><td>DNS records are not generated yet; the DNS setup was rejected or expired; or <code>isUserDnsSetup: false</code> is sent after the DNS is verified.</td></tr>
+    <tr><td class="status-err">409</td><td><code>DUPLICATE_RECORD</code></td><td>Unique-constraint conflict on save.</td></tr>
+    <tr><td class="status-err">409</td><td><code>FOREIGN_KEY_VIOLATION</code></td><td>A referenced record does not exist.</td></tr>
+  </tbody>
+</table>
+<p class="note"><strong>Idempotency.</strong> Sending the same <code>Idempotency-Key</code> and body again returns <span class="status-ok">200 OK</span> <code>data: true</code> and changes nothing (the first confirmation time is kept).</p>
 </details>
 
 <details id="get-domain-sub-history">
@@ -1606,7 +1657,7 @@
 <pre><code>{
   "putDTO": {               // required object
     "saasPluginId": 1,      // required, integer, &gt; 0 — saasPluginId from GET /plugin
-    "websiteDisplay": true  // optional, boolean, default false — true shows the plugin on the website, false hides it
+    "websiteDisplay": true  // required, boolean — true shows the plugin on the website, false hides it
   }
 }</code></pre>
 
@@ -1624,7 +1675,7 @@
 <table>
   <thead><tr><th>Status</th><th><code>code</code></th><th>Cause</th></tr></thead>
   <tbody>
-    <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing or malformed, <code>putDTO</code> missing, <code>putDTO.saasPluginId</code> not &gt; 0, or institution not resolved.</td></tr>
+    <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing or malformed, <code>putDTO</code> missing, <code>putDTO.saasPluginId</code> not &gt; 0, <code>putDTO.websiteDisplay</code> missing or null, or institution not resolved.</td></tr>
     <tr><td class="status-err">400</td><td><code>INVALID_INPUT</code></td><td>A submitted value fails a database check constraint.</td></tr>
     <tr><td class="status-err">400</td><td><code>REQUIRED_FIELD</code></td><td><code>product</code> missing.</td></tr>
     <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required.</td></tr>
