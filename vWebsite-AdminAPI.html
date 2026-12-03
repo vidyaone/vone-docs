@@ -90,7 +90,9 @@
     <ul class="submenu">
       <li><a href="#get-domain-status"><code>GET /domain/status</code></a></li>
       <li><a href="#post-domain-sub"><code>POST /domain/sub</code></a></li>
+      <li><a href="#post-domain-sub-available"><code>POST /domain/sub/available</code></a></li>
       <li><a href="#post-domain-custom"><code>POST /domain/custom</code></a></li>
+      <li><a href="#post-domain-custom-available"><code>POST /domain/custom/available</code></a></li>
       <li><a href="#delete-domain-custom"><code>DELETE /domain/custom</code></a></li>
       <li><a href="#get-domain-dns"><code>GET /domain/dns</code></a></li>
       <li><a href="#get-domain-dns-status"><code>GET /domain/dns/status</code></a></li>
@@ -390,10 +392,13 @@
     "domainName": "www.myschool.com",
     "liveAt": null,
     "liveStatus": "Requested",
-    "isCustomDomain": true
+    "isCustomDomain": true,
+    "subDomainChangeAvailable": 2,
+    "customDomainChangeAvailable": 1
   }
 }</code></pre>
 <p class="small"><code>freeDomain</code>, <code>domainChangeLimit</code> and <code>customDomainAllow</code> come from the institution's current plan and may be <code>null</code>. <code>domainName</code>, <code>liveAt</code> and <code>liveStatus</code> describe the live custom domain if there is one (<code>isCustomDomain: true</code>), otherwise the live subdomain (<code>isCustomDomain: false</code>). <code>domainName</code> is the value as saved: the full host name for a subdomain (e.g. <code>myschool.edusite.in</code>), and for a custom domain the host name with <code>www.</code> when it was saved as a bare domain (e.g. <code>www.myschool.com</code>). <code>liveStatus</code> is <code>Live</code> for a subdomain; for a custom domain it is <code>Requested</code> when saved and <code>Live</code> once its DNS, SSL and redirect are verified (<code>liveAt</code> is then set). With neither set, all three are <code>null</code> and <code>isCustomDomain</code> is <code>false</code>.</p>
+<p class="small"><code>subDomainChangeAvailable</code> and <code>customDomainChangeAvailable</code> are the new names the institution can still save with <a href="#post-domain-sub">POST /domain/sub</a> and <a href="#post-domain-custom">POST /domain/custom</a>: the plan's <code>domainChangeLimit</code> (<code>null</code> counts as 0) minus the distinct names of that type already used (current and earlier, including the first). Each is counted separately and is never below 0. Saving a name already used doesn't need one.</p>
 
 <h4>Error responses</h4>
 <table>
@@ -465,6 +470,54 @@
 <p>Fires <code>DOMAIN_SUB_UPDATED</code> after the save, only when the subdomain actually changed.</p>
 </details>
 
+<details id="post-domain-sub-available">
+<summary><span class="method">POST</span> <code>/domain/sub/available</code></summary>
+<p>Check whether a subdomain can be used before saving it. Call it while the customer types or before <a href="#post-domain-sub">POST /domain/sub</a>.</p>
+
+<h4>Request</h4>
+<table>
+  <thead><tr><th>Environment</th><th>URL</th></tr></thead>
+  <tbody>
+    <tr><td>Testing</td><td><code>POST https://api-vweb.vidyaone.com/test/admin/domain/sub/available?product={product}</code></td></tr>
+    <tr><td>Production</td><td><code>POST https://api-vweb.vidyaone.com/admin/domain/sub/available?product={product}</code></td></tr>
+  </tbody>
+</table>
+<p class="small">Headers: <code>Content-Type: application/json</code>, <code>Idempotency-Key</code>.</p>
+
+<h4>Sample request</h4>
+<pre><code>POST /domain/sub/available?product=vweb</code></pre>
+<pre><code>{
+  "postDTO": {              // required object
+    "subDomain": "myschool" // required, string — the label; cleaned and checked with the same rules as POST /domain/sub
+  }
+}</code></pre>
+
+<h4>Behaviour</h4>
+<ul class="tight">
+  <li>The value is cleaned and checked with the same format rules as <a href="#post-domain-sub">POST /domain/sub</a>. A name that fails them returns <code>data: false</code>, not an error.</li>
+  <li>A valid name is compared as the saved full host name (<code>"myschool"</code> → <code>"myschool.edusite.in"</code>).</li>
+  <li><code>data: false</code> when another institution holds the name, now or earlier.</li>
+  <li><code>data: true</code> otherwise. The institution's own current or earlier subdomain counts as available.</li>
+  <li>The plan, the change limit and a live custom domain are not checked — <code>true</code> doesn't guarantee the save is allowed.</li>
+  <li>Nothing is saved.</li>
+</ul>
+
+<h4>Response — <span class="status-ok">200 OK</span></h4>
+<pre><code>{ "success": true, "message": null, "errors": null, "data": true }</code></pre>
+<p class="small"><code>data</code> is <code>true</code> when the name can be used, <code>false</code> when it can't.</p>
+
+<h4>Error responses</h4>
+<table>
+  <thead><tr><th>Status</th><th><code>code</code></th><th>Cause</th></tr></thead>
+  <tbody>
+    <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing or malformed, or <code>postDTO</code> missing. Also returned when the institution is not resolved.</td></tr>
+    <tr><td class="status-err">400</td><td><code>REQUIRED_FIELD</code></td><td><code>product</code> missing.</td></tr>
+    <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required.</td></tr>
+  </tbody>
+</table>
+<p class="note"><strong>Idempotency.</strong> Sending the same <code>Idempotency-Key</code> and body again returns <span class="status-ok">200 OK</span> with the current answer. Nothing is saved, so state is unchanged.</p>
+</details>
+
 <details id="post-domain-custom">
 <summary><span class="method">POST</span> <code>/domain/custom</code></summary>
 <p>Set the institution's custom domain. Call it when the customer saves their own domain name.</p>
@@ -523,6 +576,54 @@
 <p class="note"><strong>Side effect.</strong> When the custom domain changes, the site is flagged as having unpublished changes.</p>
 <h4>Events</h4>
 <p>Fires <code>DOMAIN_CUSTOM_UPDATED</code> after the save, only when the custom domain actually changed.</p>
+</details>
+
+<details id="post-domain-custom-available">
+<summary><span class="method">POST</span> <code>/domain/custom/available</code></summary>
+<p>Check whether a custom domain can be used before saving it. Call it while the customer types or before <a href="#post-domain-custom">POST /domain/custom</a>.</p>
+
+<h4>Request</h4>
+<table>
+  <thead><tr><th>Environment</th><th>URL</th></tr></thead>
+  <tbody>
+    <tr><td>Testing</td><td><code>POST https://api-vweb.vidyaone.com/test/admin/domain/custom/available?product={product}</code></td></tr>
+    <tr><td>Production</td><td><code>POST https://api-vweb.vidyaone.com/admin/domain/custom/available?product={product}</code></td></tr>
+  </tbody>
+</table>
+<p class="small">Headers: <code>Content-Type: application/json</code>, <code>Idempotency-Key</code>.</p>
+
+<h4>Sample request</h4>
+<pre><code>POST /domain/custom/available?product=vweb</code></pre>
+<pre><code>{
+  "postDTO": {                  // required object
+    "domainName": "myschool.com" // required, string — cleaned and checked with the same rules as POST /domain/custom
+  }
+}</code></pre>
+
+<h4>Behaviour</h4>
+<ul class="tight">
+  <li>The value is cleaned and checked with the same format rules as <a href="#post-domain-custom">POST /domain/custom</a>. A name that fails them returns <code>data: false</code>, not an error.</li>
+  <li>A valid name is compared in its saved form — a bare domain with <code>www.</code> in front (<code>myschool.com</code> and <code>www.myschool.com</code> are the same).</li>
+  <li><code>data: false</code> when another institution holds the name, now or earlier.</li>
+  <li><code>data: true</code> otherwise. The institution's own current or earlier custom domain counts as available.</li>
+  <li>The plan, <code>customDomainAllow</code> and the change limit are not checked — <code>true</code> doesn't guarantee the save is allowed.</li>
+  <li>Nothing is saved.</li>
+</ul>
+
+<h4>Response — <span class="status-ok">200 OK</span></h4>
+<pre><code>{ "success": true, "message": null, "errors": null, "data": true }</code></pre>
+<p class="small"><code>data</code> is <code>true</code> when the name can be used, <code>false</code> when it can't.</p>
+
+<h4>Error responses</h4>
+<table>
+  <thead><tr><th>Status</th><th><code>code</code></th><th>Cause</th></tr></thead>
+  <tbody>
+    <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing or malformed, or <code>postDTO</code> missing. Also returned when the institution is not resolved.</td></tr>
+    <tr><td class="status-err">400</td><td><code>REQUIRED_FIELD</code></td><td><code>product</code> missing.</td></tr>
+    <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required.</td></tr>
+  </tbody>
+</table>
+<p class="note"><strong>Idempotency.</strong> Sending the same <code>Idempotency-Key</code> and body again returns <span class="status-ok">200 OK</span> with the current answer. Nothing is saved, so state is unchanged.</p>
 </details>
 
 <details id="delete-domain-custom">

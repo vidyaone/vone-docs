@@ -145,6 +145,44 @@
           "response": []
         },
         {
+          "name": "Check subdomain availability",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}domain/sub/available?product={{product}}",
+              "host": [
+                "{{baseUrl}}domain/sub/available"
+              ],
+              "query": [
+                {
+                  "key": "product",
+                  "value": "{{product}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"postDTO\": {\n    \"subDomain\": \"myschool\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Save custom domain",
           "request": {
             "method": "POST",
@@ -162,6 +200,44 @@
               "raw": "{{baseUrl}}domain/custom?product={{product}}",
               "host": [
                 "{{baseUrl}}domain/custom"
+              ],
+              "query": [
+                {
+                  "key": "product",
+                  "value": "{{product}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"postDTO\": {\n    \"domainName\": \"myschool.com\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Check custom domain availability",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}domain/custom/available?product={{product}}",
+              "host": [
+                "{{baseUrl}}domain/custom/available"
               ],
               "query": [
                 {
