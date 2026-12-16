@@ -550,7 +550,7 @@
   <li>Sending the institution's current custom domain (as saved — <code>myschool.com</code> and <code>www.myschool.com</code> are the same) changes nothing and returns <span class="status-ok">200 OK</span>.</li>
   <li>A domain used by another institution (now or earlier) is refused.</li>
   <li>Each distinct custom domain name the institution has used counts towards the plan's <code>domainChangeLimit</code>, including the first save. Going back to a name used before doesn't count again. This count is separate from the subdomain count. Once the institution has used that many names, a new name is refused. A plan with no limit allows no saves.</li>
-  <li>The previous custom domain moves to <a href="#get-domain-custom-history">GET /domain/custom/history</a>. The new custom domain becomes the current domain at once, with <code>liveStatus: "Requested"</code> and <code>liveAt: null</code>. Its DNS setup starts from scratch: <a href="#get-domain-dns">GET /domain/dns</a> returns <code>[]</code> until new records are generated, and <a href="#get-domain-dns-status">GET /domain/dns/status</a> returns <code>DNS Setup Required</code>.</li>
+  <li>The previous custom domain moves to <a href="#get-domain-custom-history">GET /domain/custom/history</a>. The new custom domain becomes the current domain at once, with <code>liveStatus: "Requested"</code> and <code>liveAt: null</code>. Its DNS setup starts from scratch: <a href="#get-domain-dns">GET /domain/dns</a> returns <code>records: []</code> until new records are generated, and <a href="#get-domain-dns-status">GET /domain/dns/status</a> returns <code>DNS Setup Required</code>.</li>
   <li>Every successful call marks the domain onboarding step complete (<a href="#get-onboard-domain">GET /onboard/domain</a>), even when nothing changed.</li>
 </ul>
 
@@ -676,7 +676,7 @@
 
 <details id="get-domain-dns">
 <summary><span class="method">GET</span> <code>/domain/dns</code></summary>
-<p>List the DNS records the customer must set for the institution's active custom domain. Call it to show the DNS setup instructions.</p>
+<p>Get the institution's active custom domain, whether its bare domain must redirect to it, and the DNS records the customer must set. Call it to show the DNS setup instructions.</p>
 
 <h4>Request</h4>
 <table>
@@ -695,20 +695,32 @@
   "success": true,
   "message": null,
   "errors": null,
-  "data": [
-    {
-      "customDnsId": 1,
-      "customDomainId": 10,
-      "domainName": "www.myschool.com",
-      "dnsType": "CNAME",
-      "dnsHost": "www",
-      "dnsValue": "d1234abcd.cloudfront.net",
-      "ttl": 3600,
-      "status": null
-    }
-  ]
+  "data": {
+    "domainName": "www.myschool.com",
+    "redirectRequired": true,
+    "redirectTo": "www.myschool.com",
+    "records": [
+      {
+        "customDnsId": 1,
+        "customDomainId": 10,
+        "domainName": "www.myschool.com",
+        "dnsType": "CNAME",
+        "dnsHost": "www",
+        "dnsValue": "d1234abcd.cloudfront.net",
+        "ttl": 3600,
+        "status": null
+      }
+    ]
+  }
 }</code></pre>
-<p class="small">Only the active custom domain's active records are returned, ordered by <code>customDnsId</code> (oldest first). <code>status</code> is the record's verification status text; it may be <code>null</code> until the record has been checked. <code>data</code> is <code>[]</code> when the institution has no active custom domain (none set, deleted, or turned off by a plan downgrade) or no records yet. Unpaged.</p>
+<p class="small"><code>domainName</code> is the active custom domain. <code>redirectRequired</code> is <code>true</code> when <code>domainName</code> starts with <code>www.</code> (any letter case), else <code>false</code>. <code>redirectTo</code> is <code>domainName</code> when <code>redirectRequired</code> is <code>true</code>, else <code>null</code>. <code>records</code> holds only the active custom domain's active records, ordered by <code>customDnsId</code> (oldest first), unpaged; it is <code>[]</code> when no records exist yet. <code>status</code> is the record's verification status text; it may be <code>null</code> until the record has been checked.</p>
+<p class="small">When the institution has no active custom domain (none set, deleted, or turned off by a plan downgrade), <code>data</code> is <code>[]</code> instead of an object:</p>
+<pre><code>{
+  "success": true,
+  "message": null,
+  "errors": null,
+  "data": []
+}</code></pre>
 
 <h4>Error responses</h4>
 <table>
@@ -781,7 +793,7 @@
 <h4>Behaviour</h4>
 <ul class="tight">
   <li>The custom domain goes back to <code>liveStatus: "Requested"</code> and <code>liveAt: null</code> (<a href="#get-domain-status">GET /domain/status</a>), and its DNS status to <code>DNS Setup Required</code> (<a href="#get-domain-dns-status">GET /domain/dns/status</a>).</li>
-  <li>Its current DNS records are removed — <a href="#get-domain-dns">GET /domain/dns</a> returns <code>[]</code> until new records are generated.</li>
+  <li>Its current DNS records are removed — <a href="#get-domain-dns">GET /domain/dns</a> returns <code>records: []</code> until new records are generated.</li>
   <li>The domain name itself does not change and no history entry is added.</li>
 </ul>
 
