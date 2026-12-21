@@ -76,7 +76,7 @@
 
 <main>
 <h1>VIDYAOne — Global internal APIs</h1>
-<p class="meta">Cross-project · last updated 2026-12-03 · 13 routes (6 scanner, 7 internal) · 0 notes across 1 project</p>
+<p class="meta">Cross-project · last updated 2026-12-22 · 13 routes (6 scanner, 7 internal) · 0 notes across 1 project</p>
 
 <section id="common-rules">
 <h2>Common rules</h2>
@@ -178,17 +178,17 @@
 <h4>Sample request</h4>
 <pre>{
   "postDTO": {                                  // required object
-    "items": [                                  // required, array, at least 1; customDomainId must not repeat
+    "items": [                                  // required, array, 1–10 items; customDomainId must not repeat
       {
         "customDomainId": 881,                  // required, integer (int64), &gt; 0
         "instSaaSId": 90417,                    // required, integer (int64), &gt; 0
-        "records": [                            // required, array, at least 1, no null items
+        "records": [                            // required, array, 1–10 records, no null items
           {
-            "dnsType": "CNAME",                 // required, string
-            "dnsHost": "www",                   // required, string
-            "dnsValue": "d1abcd.cloudfront.net", // required, string
+            "dnsType": "CNAME",                 // required, string, max 10 chars
+            "dnsHost": "www",                   // required, string, max 255 chars
+            "dnsValue": "d1abcd.cloudfront.net", // required, string, max 500 chars
             "ttl": 3600,                        // required, integer, &gt; 0
-            "status": "Pending"                 // required, string
+            "status": "Pending"                 // required, string, max 20 chars
           }
         ]
       }
@@ -214,7 +214,7 @@
 }</pre>
 <table>
   <tr><th>Status</th><th>code</th><th>Condition</th></tr>
-  <tr><td class="err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing; <code>items</code> empty or a repeated <code>customDomainId</code>; a null item or record; an id ≤ 0; <code>records</code> empty; <code>dnsType</code>, <code>dnsHost</code>, <code>dnsValue</code> or <code>status</code> empty; <code>ttl</code> ≤ 0.</td></tr>
+  <tr><td class="err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing; <code>items</code> empty, more than 10, or a repeated <code>customDomainId</code>; a null item or record; an id ≤ 0; <code>records</code> empty or more than 10; <code>dnsType</code>, <code>dnsHost</code>, <code>dnsValue</code> or <code>status</code> empty; <code>dnsType</code> &gt; 10, <code>dnsHost</code> &gt; 255, <code>dnsValue</code> &gt; 500 or <code>status</code> &gt; 20 chars; <code>ttl</code> ≤ 0.</td></tr>
 </table>
 
 <h4>Behaviour</h4>
@@ -279,7 +279,7 @@
 <h4>Sample request</h4>
 <pre>{
   "postDTO": {                        // required object
-    "items": [                        // required, array, at least 1; customDomainId must not repeat
+    "items": [                        // required, array, 1–10 items; customDomainId must not repeat
       {
         "customDomainId": 881,        // required, integer (int64), &gt; 0
         "instSaaSId": 90417,          // required, integer (int64), &gt; 0
@@ -288,12 +288,12 @@
         "isRedirectFound": false,     // required, boolean
         "isRejected": false,          // required, boolean — cannot be true together with isExpired
         "isExpired": false,           // required, boolean
-        "reason": null,               // conditional, string — required when isRejected or isExpired is true
-        "records": [                  // optional, array, default [] — no null items; dnsType + dnsHost must not repeat
+        "reason": null,               // conditional, string, max 250 chars — required when isRejected or isExpired is true
+        "records": [                  // optional, array, default [], max 10 — no null items; dnsType + dnsHost must not repeat
           {
-            "dnsType": "CNAME",       // required, string
-            "dnsHost": "www",         // required, string
-            "status": "Verified"      // required, string — new status of the matching record(s)
+            "dnsType": "CNAME",       // required, string, max 10 chars
+            "dnsHost": "www",         // required, string, max 255 chars
+            "status": "Verified"      // required, string, max 20 chars — new status of the matching record(s)
           }
         ]
       }
@@ -321,7 +321,7 @@
 }</pre>
 <table>
   <tr><th>Status</th><th>code</th><th>Condition</th></tr>
-  <tr><td class="err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing; <code>items</code> empty or a repeated <code>customDomainId</code>; a null item or record; an id ≤ 0; a flag missing or null; <code>isRejected</code> and <code>isExpired</code> both true; <code>reason</code> empty while either is true; a record field empty; a repeated <code>dnsType</code> + <code>dnsHost</code>.</td></tr>
+  <tr><td class="err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing; <code>items</code> empty, more than 10, or a repeated <code>customDomainId</code>; a null item or record; an id ≤ 0; a flag missing or null; <code>isRejected</code> and <code>isExpired</code> both true; <code>reason</code> empty while either is true, or over 250 chars; <code>records</code> more than 10; a record field empty; <code>dnsType</code> &gt; 10, <code>dnsHost</code> &gt; 255 or <code>status</code> &gt; 20 chars; a repeated <code>dnsType</code> + <code>dnsHost</code>.</td></tr>
 </table>
 
 <h4>Behaviour</h4>
@@ -355,7 +355,7 @@
 <table>
   <tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
   <tr><td><strong>instSaaSId</strong></td><td>integer</td><td>Institution SaaS id.</td></tr>
-  <tr><td><strong>saaSPluginIds</strong></td><td>integer[]</td><td>The institution's expired, still-active plugin record ids, ascending.</td></tr>
+  <tr><td><strong>saaSPluginIds</strong></td><td>integer[]</td><td>The institution's expired, still-active plugin record ids, ascending — at most 100 per item.</td></tr>
 </table>
 <pre>{
   "success": true,
@@ -369,6 +369,7 @@
 <h4>Behaviour</h4>
 <ul>
   <li>Order: institutions with the oldest plan end date first, then <code>instSaaSId</code>.</li>
+  <li>An institution with more than 100 such ids is split into several consecutive items (same <code>instSaaSId</code>, ids still ascending); each item is a valid POST body.</li>
   <li>Read-only; an institution leaves the list once its plugins are deactivated.</li>
 </ul>
 </div>
@@ -386,7 +387,7 @@
 <pre>{
   "postDTO": {                           // required object — one item from GET /internal/scanner/plugin/expired
     "instSaaSId": 90417,                 // required, integer (int64), &gt; 0
-    "saaSPluginIds": [31842, 31843]      // required, array of integer (int64), at least 1, each &gt; 0, no duplicates
+    "saaSPluginIds": [31842, 31843]      // required, array of integer (int64), 1–100 ids, each &gt; 0, no duplicates
   }
 }</pre>
 
@@ -406,13 +407,14 @@
 }</pre>
 <table>
   <tr><th>Status</th><th>code</th><th>Condition</th></tr>
-  <tr><td class="err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing; <code>instSaaSId</code> ≤ 0; <code>saaSPluginIds</code> empty, an id ≤ 0, or a duplicate id.</td></tr>
+  <tr><td class="err">400</td><td><code>VALIDATION_FAILED</code></td><td>Body missing; <code>instSaaSId</code> ≤ 0; <code>saaSPluginIds</code> empty, more than 100, an id ≤ 0, or a duplicate id.</td></tr>
 </table>
 
 <h4>Behaviour</h4>
 <ul>
   <li>Only the institution's active plugins whose plan is still expired are deactivated; their website display setting is kept, so a renewal brings them back as they were.</li>
   <li>When a deactivated plugin was shown on the website: the site is flagged as changed and its plugin configuration is rebuilt.</li>
+  <li>Calls for the same institution run one at a time (together with other plugin changes for it); a concurrent call waits rather than failing.</li>
   <li>An unknown institution returns <span class="ok">200</span> with every id skipped.</li>
   <li>Repeat with the same body → <span class="ok">200</span> with <code>deactivatedIds: []</code>; nothing changes, no event.</li>
 </ul>
