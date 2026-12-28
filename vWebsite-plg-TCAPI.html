@@ -92,7 +92,7 @@
   <div class="menu">
     <a href="#template">Template</a>
     <ul class="submenu">
-      <li><a href="#template-verify"><code>GET /tc/verify</code></a></li>
+      <li><a href="#template-verify"><code>POST /tc/verify</code></a></li>
     </ul>
   </div>
   <a class="download" href="vWebsite-plg-TCAPI.postman_collection.json" download>&#8595; Postman collection</a>
@@ -119,7 +119,7 @@
   <tbody>
     <tr><td>Testing</td><td><code>https://api-vweb.vidyaone.com/test/plugin/</code></td><td><code>appsettings.Testing.json</code> → <code>App:BaseUrl</code></td></tr>
     <tr><td>Production</td><td><code>https://api-vweb.vidyaone.com/plugin/</code></td><td><code>appsettings.json</code> → <code>App:BaseUrl</code></td></tr>
-    <tr><td>Local (Development)</td><td><code>http://localhost:65183/</code></td><td><code>Properties/launchSettings.json</code> → <code>applicationUrl</code> (no <code>App:BaseUrl</code> override for this environment; routes are hit directly off the root, with no <code>/plugin/tc/</code> prefix)</td></tr>
+    <tr><td>Local (Development)</td><td><code>http://localhost:65183/</code></td><td><code>Properties/launchSettings.json</code> → <code>applicationUrl</code> (no <code>App:BaseUrl</code> override for this environment; routes are hit directly off the root, with no <code>/plugin/</code> prefix)</td></tr>
   </tbody>
 </table>
 <p class="small">Concatenate the base URL with the route shown in each endpoint below (except Local, which has no path prefix). There is no version segment.</p>
@@ -129,14 +129,14 @@
 <h2>Common request &amp; response rules</h2>
 
 <h4>Authentication</h4>
-<p>Authentication required on every route documented in this guide, except <a href="#template-verify"><code>GET /tc/verify</code></a>, which requires no authentication.</p>
+<p>Authentication required on every route documented in this guide, except <a href="#template-verify"><code>POST /tc/verify</code></a>, which requires no authentication.</p>
 
 <h4>Headers required on every request</h4>
 <table>
   <thead><tr><th>Header</th><th>Required</th><th>Notes</th></tr></thead>
   <tbody>
     <tr><td><code>Content-Type: application/json</code></td><td class="req">writes only</td><td>Required on any request that carries a body.</td></tr>
-    <tr><td><code>Idempotency-Key</code></td><td class="req">mutating requests</td><td>A UUID the caller generates per request. Required on every <code>POST</code> / <code>PUT</code> / <code>DELETE</code> below that writes data. See the Idempotency line under each endpoint for what happens if you resend the same key/body. Not required on <a href="#template-verify"><code>GET /tc/verify</code></a>, which performs no write.</td></tr>
+    <tr><td><code>Idempotency-Key</code></td><td class="req">mutating requests</td><td>A UUID the caller generates per request. Required on every <code>POST</code> / <code>PUT</code> / <code>DELETE</code> below that writes data. See the Idempotency line under each endpoint for what happens if you resend the same key/body. Not required on <a href="#template-verify"><code>POST /tc/verify</code></a>, which performs no write.</td></tr>
   </tbody>
 </table>
 
@@ -144,7 +144,7 @@
 <table>
   <thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Notes</th></tr></thead>
   <tbody>
-    <tr><td><code>product</code></td><td>string</td><td class="req">yes</td><td>Calling client-app identifier, e.g. <code>scl-website</code>. Required on every route below except <a href="#template-verify"><code>GET /tc/verify</code></a>, which takes no <code>product</code> parameter.</td></tr>
+    <tr><td><code>product</code></td><td>string</td><td class="req">yes</td><td>Calling client-app identifier, e.g. <code>scl-website</code>. Required on every route below except <a href="#template-verify"><code>POST /tc/verify</code></a>, which takes no <code>product</code> parameter.</td></tr>
   </tbody>
 </table>
 
@@ -162,9 +162,9 @@
 <pre><code>{
   "success": false,
   "message": "Validation failed.",
-  "errors": [ { "code": "VALIDATION_FAILED", "message": "studentName is required.", "field": "PostDTO.StudentName" } ],
-  "data": null
+  "errors": [ { "code": "VALIDATION_FAILED", "message": "studentName is required.", "field": "PostDTO.StudentName" } ]
 }</code></pre>
+<p>Error responses can leave out fields that have no value: treat a missing <code>data</code>, <code>errors</code> or <code>field</code> the same as <code>null</code>.</p>
 <p>Each entry in <code>errors[]</code> has a machine-readable <code>code</code> — switch on <code>code</code>, not on <code>message</code> text.</p>
 <p>JSON bodies accept numeric ids and numbers sent either as numbers or as quoted strings (<code>"tcId": 301</code> and <code>"tcId": "301"</code> are equivalent).</p>
 
@@ -174,12 +174,15 @@
   <tbody>
     <tr><td class="status-ok">200</td><td>—</td><td>Success.</td></tr>
     <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td>A request field fails validation (see each endpoint), or the body is missing / not valid JSON.</td></tr>
-    <tr><td class="status-err">400</td><td><code>REQUIRED_FIELD</code></td><td><code>product</code> is missing from the query string.</td></tr>
-    <tr><td class="status-err">400</td><td><code>INVALID_INPUT</code></td><td><code>uploadFileFileName</code> / <code>uploadImageFileName</code> has an unsupported or unsafe value (see <a href="#tc-post">Create TC</a>) — rejected before anything is saved.</td></tr>
+    <tr><td class="status-err">400</td><td><code>REQUIRED_FIELD</code></td><td><code>product</code> is missing from the query string, or a required value is missing when a TC is saved.</td></tr>
+    <tr><td class="status-err">400</td><td><code>INVALID_INPUT</code></td><td><code>uploadFileFileName</code> / <code>uploadImageFileName</code> has an unsupported or unsafe value (see <a href="#tc-post">Create TC</a>) — rejected before anything is saved. Also when a submitted value is not allowed when a TC is saved.</td></tr>
     <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required.</td></tr>
     <tr><td class="status-err">403</td><td><code>NOT_ACTIVATED</code></td><td>The TC plugin is not activated for the calling institution.</td></tr>
     <tr><td class="status-err">403</td><td><code>EXPIRED</code></td><td>The calling institution's TC plugin has expired.</td></tr>
     <tr><td class="status-err">404</td><td><code>RECORD_NOT_FOUND</code></td><td>The TC doesn't exist for the calling institution (missing or already deleted).</td></tr>
+    <tr><td class="status-err">405</td><td><code>METHOD_NOT_ALLOWED</code></td><td>The route exists but not for the HTTP method used.</td></tr>
+    <tr><td class="status-err">409</td><td><code>FOREIGN_KEY_VIOLATION</code></td><td>A record referenced by the submitted data does not exist.</td></tr>
+    <tr><td class="status-err">415</td><td><code>INVALID_INPUT</code></td><td>A request that needs a JSON body has a missing or non-JSON <code>Content-Type</code>.</td></tr>
     <tr><td class="status-err">409</td><td><code>DUPLICATE_RECORD</code></td><td><code>regNo</code> or <code>srNo</code> is already in use by another record for this institution (the error names the field and the submitted value) — including when they each match a <em>different</em> existing record (see <a href="#tc-post">Create TC</a>).</td></tr>
     <tr><td class="status-err">500</td><td><code>INTERNAL_ERROR</code></td><td>Unexpected server error.</td></tr>
   </tbody>
@@ -423,14 +426,14 @@
     "fileSrc": "tc-asha-mehta.pdf",       // optional, string, max 500 chars &mdash; a plain file name only, never a URL or a path; see "Uploading a document or image" below &mdash; independent of uploadFileFileName/uploadImageFileName, never required to match either
     "imageSrc": "asha-mehta.jpg"          // optional, string, max 500 chars &mdash; a plain file name only, never a URL or a path; see "Uploading a document or image" below
   },
-  "uploadFileFileName": "asha-mehta-tc-raw.pdf",  // optional, string, max 255 chars &mdash; requests a document upload slot; see "Uploading a document or image" below
-  "uploadImageFileName": "asha-mehta-raw.jpg"     // optional, string, max 255 chars &mdash; requests an image upload slot; see "Uploading a document or image" below
+  "uploadFileFileName": "asha-mehta-tc-raw.pdf",  // optional, string, max 200 chars &mdash; requests a document upload slot; see "Uploading a document or image" below
+  "uploadImageFileName": "asha-mehta-raw.jpg"     // optional, string, max 200 chars &mdash; requests an image upload slot; see "Uploading a document or image" below
 }</code></pre>
 <p class="small"><code>regNo</code>/<code>srNo</code> is a single either/or requirement — sending one without the other is valid. <code>fileSrc</code>/<code>imageSrc</code> are each independently optional — either, both, or neither may be sent. Every string field is trimmed of leading/trailing spaces before it is validated and saved. A whitespace-only value counts as not sent: optional fields are stored as <code>null</code>, and <code>studentName</code>/<code>fatherName</code>/<code>className</code> fail as required. <code>uploadFileFileName</code>/<code>uploadImageFileName</code> are trimmed the same way.</p>
 
 <h4>Uploading a document or image</h4>
 <p><code>fileSrc</code>/<code>imageSrc</code> and <code>uploadFileFileName</code>/<code>uploadImageFileName</code> are unrelated fields — <code>fileSrc</code>/<code>imageSrc</code> are stored exactly as sent, and this API never requires either to match anything the upload flow produces.</p>
-<p>Sending <code>uploadFileFileName</code> and/or <code>uploadImageFileName</code> returns a presigned S3 upload for each. Upload names are checked <strong>before</strong> the TC is written — an unsupported or unsafe file name fails the request with <span class="status-err">400</span> <code>INVALID_INPUT</code> and <strong>nothing is saved</strong>. On success, <code>POST</code> the raw file bytes plus every field in <code>data.fileUploadPresign.post.fields</code> / <code>data.imageUploadPresign.post.fields</code> directly to the matching <code>post.url</code> (as multipart form fields, file field last) within <code>expiresIn</code> seconds. Re-uploading the same file name for the same institution overwrites the previous object at that key.</p>
+<p>Sending <code>uploadFileFileName</code> and/or <code>uploadImageFileName</code> returns a presigned S3 upload for each. Upload names are checked <strong>before</strong> the TC is written — an unsupported or unsafe file name fails the request with <span class="status-err">400</span> <code>INVALID_INPUT</code> and <strong>nothing is saved</strong>. On success, <code>POST</code> the raw file bytes plus every field in <code>data.fileUploadPresign.post.fields</code> / <code>data.imageUploadPresign.post.fields</code> directly to the matching <code>post.url</code> (as multipart form fields, file field last) within <code>expiresIn</code> seconds. Also send a <code>Content-Type</code> form field that starts with the returned <code>contentTypePrefix</code> (e.g. <code>application/pdf</code> or <code>image/jpeg</code>) — it is not included in <code>fields</code>, and the upload is rejected without it. Re-uploading the same file name for the same institution overwrites the previous object at that key. In the stored key, every run of characters other than English letters, digits, <code>.</code>, <code>_</code>, <code>-</code> and spaces becomes <code>_</code>, and leading/trailing <code>_</code> and spaces are removed — so two different names can produce the same key and overwrite each other (e.g. <code>a(1).pdf</code> and <code>a[1].pdf</code>). Use distinct names made of those characters.</p>
 <table>
   <thead><tr><th>Upload</th><th>Allowed extensions (case-insensitive)</th><th>Max size</th></tr></thead>
   <tbody>
@@ -481,11 +484,12 @@
   <thead><tr><th>Status</th><th><code>code</code></th><th>Fires when</th></tr></thead>
   <tbody>
     <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td>A field constraint above fails (including the either/or rule on <code>regNo</code>/<code>srNo</code>, and <code>dob</code> in the future), <code>postDTO</code> is missing, or the body is missing / invalid.</td></tr>
-    <tr><td class="status-err">400</td><td><code>REQUIRED_FIELD</code></td><td><code>product</code> missing.</td></tr>
-    <tr><td class="status-err">400</td><td><code>INVALID_INPUT</code></td><td><code>uploadFileFileName</code>/<code>uploadImageFileName</code> has an unsupported or unsafe value (see "Uploading a document or image" above) — nothing is saved.</td></tr>
+    <tr><td class="status-err">400</td><td><code>REQUIRED_FIELD</code></td><td><code>product</code> missing, or a required value is missing when the TC is saved.</td></tr>
+    <tr><td class="status-err">400</td><td><code>INVALID_INPUT</code></td><td><code>uploadFileFileName</code>/<code>uploadImageFileName</code> has an unsupported or unsafe value (see "Uploading a document or image" above) — nothing is saved. Also when a submitted value is not allowed when the TC is saved.</td></tr>
     <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required.</td></tr>
     <tr><td class="status-err">403</td><td><code>NOT_ACTIVATED</code></td><td>The TC plugin is not activated for the calling institution.</td></tr>
     <tr><td class="status-err">403</td><td><code>EXPIRED</code></td><td>The calling institution's TC plugin has expired.</td></tr>
+    <tr><td class="status-err">409</td><td><code>FOREIGN_KEY_VIOLATION</code></td><td>A record referenced by the submitted data does not exist.</td></tr>
     <tr><td class="status-err">409</td><td><code>DUPLICATE_RECORD</code></td><td><code>regNo</code> matches one existing record for this institution and <code>srNo</code> matches a <em>different</em> existing record — ambiguous, so neither is updated. Also when the submitted <code>regNo</code>/<code>srNo</code> collides with another record while saving (the error names the field and value).</td></tr>
   </tbody>
 </table>
@@ -595,13 +599,13 @@
     "fileSrc": "tc-asha-mehta-v2.pdf",      // optional, string, max 500 chars
     "imageSrc": "asha-mehta.jpg"            // optional, string, max 500 chars
   },
-  "uploadFileFileName": "asha-mehta-tc-v2-raw.pdf",  // optional, string, max 255 chars &mdash; see "Uploading a document or image" on Create TC
-  "uploadImageFileName": null                        // optional, string, max 255 chars
+  "uploadFileFileName": "asha-mehta-tc-v2-raw.pdf",  // optional, string, max 200 chars &mdash; see "Uploading a document or image" on Create TC
+  "uploadImageFileName": null                        // optional, string, max 200 chars
 }</code></pre>
 <p class="small">Every string field is trimmed of leading/trailing spaces before it is validated and saved. A whitespace-only value counts as not sent: optional fields are stored as <code>null</code>, and <code>studentName</code>/<code>fatherName</code>/<code>className</code> fail as required. <code>uploadFileFileName</code>/<code>uploadImageFileName</code> are trimmed the same way.</p>
 
 <h4>Uploading a document or image</h4>
-<p>Same rules as <a href="#tc-post">Create TC</a>'s "Uploading a document or image" — <code>fileSrc</code>/<code>imageSrc</code> and <code>uploadFileFileName</code>/<code>uploadImageFileName</code> are unrelated. Sending either upload field returns a presigned S3 upload. Upload names are checked <strong>before</strong> the update is written — an unsupported or unsafe file name fails the request with <span class="status-err">400</span> <code>INVALID_INPUT</code> and <strong>nothing is changed</strong>.</p>
+<p>Same rules as <a href="#tc-post">Create TC</a>'s "Uploading a document or image" — <code>fileSrc</code>/<code>imageSrc</code> and <code>uploadFileFileName</code>/<code>uploadImageFileName</code> are unrelated. Sending either upload field returns a presigned S3 upload. Upload names are checked <strong>before</strong> the update is written — an unsupported or unsafe file name fails the request with <span class="status-err">400</span> <code>INVALID_INPUT</code> and <strong>nothing is changed</strong>. The <code>Content-Type</code> form field and the stored-key naming rule described there apply here too.</p>
 <table>
   <thead><tr><th>Upload</th><th>Allowed extensions (case-insensitive)</th><th>Max size</th></tr></thead>
   <tbody>
@@ -633,13 +637,14 @@
   <thead><tr><th>Status</th><th><code>code</code></th><th>Fires when</th></tr></thead>
   <tbody>
     <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td>A field constraint fails (including <code>dob</code> in the future), <code>putDTO</code> missing, <code>putDTO.tcId</code> missing or not &gt; 0, or the body is missing / invalid.</td></tr>
-    <tr><td class="status-err">400</td><td><code>REQUIRED_FIELD</code></td><td><code>product</code> missing.</td></tr>
+    <tr><td class="status-err">400</td><td><code>REQUIRED_FIELD</code></td><td><code>product</code> missing, or a required value is missing when the TC is saved.</td></tr>
     <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required.</td></tr>
     <tr><td class="status-err">403</td><td><code>NOT_ACTIVATED</code></td><td>The TC plugin is not activated for the calling institution.</td></tr>
     <tr><td class="status-err">403</td><td><code>EXPIRED</code></td><td>The calling institution's TC plugin has expired.</td></tr>
     <tr><td class="status-err">404</td><td><code>RECORD_NOT_FOUND</code></td><td>No matching TC for this institution.</td></tr>
+    <tr><td class="status-err">409</td><td><code>FOREIGN_KEY_VIOLATION</code></td><td>A record referenced by the submitted data does not exist.</td></tr>
     <tr><td class="status-err">409</td><td><code>DUPLICATE_RECORD</code></td><td>The <code>regNo</code> or <code>srNo</code> being set already belongs to a different TC for this institution (the error names the field and value).</td></tr>
-    <tr><td class="status-err">400</td><td><code>INVALID_INPUT</code></td><td><code>uploadFileFileName</code>/<code>uploadImageFileName</code> has an unsupported or unsafe value (see "Uploading a document or image" above) — nothing is changed.</td></tr>
+    <tr><td class="status-err">400</td><td><code>INVALID_INPUT</code></td><td><code>uploadFileFileName</code>/<code>uploadImageFileName</code> has an unsupported or unsafe value (see "Uploading a document or image" above) — nothing is changed. Also when a submitted value is not allowed when the TC is saved.</td></tr>
   </tbody>
 </table>
 <p><strong>Idempotency.</strong> Sending the same <code>Idempotency-Key</code> and body again returns <span class="status-ok">200 OK</span> and leaves the TC in the same final state.</p>
@@ -706,25 +711,34 @@
 
 <!-- ========================= Verify TC ========================= -->
 <details id="template-verify">
-<summary><span class="method">GET</span> <code>/tc/verify</code></summary>
+<summary><span class="method">POST</span> <code>/tc/verify</code></summary>
 <p>Verifies a TC by domain plus date of birth plus <code>regNo</code> or <code>srNo</code> (when both are sent, only <code>regNo</code> is used). Not matching anything is a normal result, not an error.</p>
 
 <h4>Request</h4>
 <table>
   <thead><tr><th>Environment</th><th>URL</th></tr></thead>
   <tbody>
-    <tr><td>Testing</td><td><code>GET https://api-vweb.vidyaone.com/template/tc/verify</code></td></tr>
-    <tr><td>Production</td><td><code>GET https://api-vweb.vidyaone.com/template/tc/verify</code></td></tr>
+    <tr><td>Testing</td><td><code>POST https://api-vweb.vidyaone.com/template/tc/verify</code></td></tr>
+    <tr><td>Production</td><td><code>POST https://api-vweb.vidyaone.com/template/tc/verify</code></td></tr>
   </tbody>
 </table>
 <p class="small">This route uses the same URL in both environments &mdash; it does not use the Base URLs shown above.</p>
 
-<h4>Sample request</h4>
-<pre><code>GET /tc/verify?domain=myschool.edusite.in&amp;regNo=REG-2026-0042&amp;srNo=SR-1123&amp;dob=2015-04-12T00:00:00Z
-    domain=myschool.edusite.in   // required, string &mdash; the institution's edusite.in subdomain (e.g. "vishal.edusite.in") or custom domain (e.g. "domain.com"); optional http(s):// scheme and www. prefix; only a host ending in ".edusite.in" is treated as a subdomain
-    regNo=REG-2026-0042          // conditional, string, max 50 chars &mdash; at least one of regNo/srNo is required; takes precedence over srNo
-    srNo=SR-1123                 // conditional, string, max 50 chars &mdash; at least one of regNo/srNo is required; ignored when regNo is sent
-    dob=2015-04-12T00:00:00Z     // required, string, ISO-8601 date-time, UTC only (offset +00:00 or Z) &mdash; any other offset fails validation</code></pre>
+<table>
+  <thead><tr><th>Header</th><th>Required</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td><code>Content-Type</code></td><td class="req">yes</td><td><code>application/json</code></td></tr>
+  </tbody>
+</table>
+<p>All inputs go in the JSON body, not in the query string.</p>
+
+<h4>Sample request body</h4>
+<pre><code>{
+  "domain": "myschool.edusite.in",   // required, string &mdash; the institution's edusite.in subdomain (e.g. "vishal.edusite.in") or custom domain (e.g. "domain.com"); optional http(s):// scheme and www. prefix; only a host ending in ".edusite.in" is treated as a subdomain
+  "regNo": "REG-2026-0042",          // conditional, string, max 50 chars &mdash; at least one of regNo/srNo is required; takes precedence over srNo
+  "srNo": "SR-1123",                 // conditional, string, max 50 chars &mdash; at least one of regNo/srNo is required; ignored when regNo is sent
+  "dob": "2015-04-12T00:00:00Z"      // required, string, ISO-8601 date-time, UTC only (offset +00:00 or Z) &mdash; any other offset fails validation; matches records whose dob falls on the same UTC calendar day
+}</code></pre>
 <p class="small"><code>regNo</code>/<code>srNo</code> is a single either/or requirement — sending one without the other is valid; when both are sent, only <code>regNo</code> is matched and <code>srNo</code> is ignored. <code>domain</code>, <code>regNo</code> and <code>srNo</code> are trimmed of leading/trailing spaces; a whitespace-only <code>regNo</code>/<code>srNo</code> counts as not sent.</p>
 
 <h4>Response</h4>
@@ -756,7 +770,9 @@
 <table>
   <thead><tr><th>Status</th><th><code>code</code></th><th>Fires when</th></tr></thead>
   <tbody>
-    <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td><code>domain</code> missing, not a valid hostname (e.g. contains a port, path, query string, or an unrecognized scheme), a bare <code>edusite.in</code>/<code>www.edusite.in</code> with no subdomain label, <code>dob</code> missing or not UTC (offset <code>+00:00</code>), neither <code>regNo</code> nor <code>srNo</code> given, or either exceeds 50 characters.</td></tr>
+    <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td><code>domain</code> missing, not a valid hostname (e.g. contains a port, path, query string, or an unrecognized scheme), a bare <code>edusite.in</code>/<code>www.edusite.in</code> with no subdomain label, <code>dob</code> missing or not UTC (offset <code>+00:00</code>), neither <code>regNo</code> nor <code>srNo</code> given, either exceeds 50 characters, or the body is missing / not valid JSON.</td></tr>
+    <tr><td class="status-err">405</td><td><code>METHOD_NOT_ALLOWED</code></td><td>The route is called with any method other than <code>POST</code>.</td></tr>
+    <tr><td class="status-err">415</td><td><code>INVALID_INPUT</code></td><td><code>Content-Type</code> is missing or not JSON.</td></tr>
   </tbody>
 </table>
 <p><strong>Idempotency.</strong> This route performs no write — sending the same request again returns the same result (match or no match) each time; no <code>Idempotency-Key</code> is required.</p>

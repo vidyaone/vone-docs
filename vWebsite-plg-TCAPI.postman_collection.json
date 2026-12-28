@@ -10,14 +10,9 @@
       "description": "Testing environment. Source: appsettings.Testing.json → App:BaseUrl"
     },
     {
-      "key": "templateBaseUrl",
-      "value": "https://api-vweb.vidyaone.com/template/",
-      "description": "Source: appsettings.Testing.json → App:TemplateBaseUrl (same value in appsettings.json for Production)"
-    },
-    {
       "key": "product",
       "value": "scl-website",
-      "description": "Calling client-app identifier (used consistently in this project's dev guide samples; not sourced from a TCAPI config key — confirm if this should be a different value)"
+      "description": "Calling client-app identifier. Value confirmed by the project owner; not sourced from a config key."
     }
   ],
   "item": [
@@ -91,7 +86,9 @@
             "url": {
               "raw": "{{baseUrl}}tc/edit?product={{product}}&tcId=301",
               "host": [
-                "{{baseUrl}}tc",
+                "{{baseUrl}}tc"
+              ],
+              "path": [
                 "edit"
               ],
               "query": [
@@ -115,7 +112,9 @@
             "url": {
               "raw": "{{baseUrl}}tc/view?product={{product}}&tcId=301",
               "host": [
-                "{{baseUrl}}tc",
+                "{{baseUrl}}tc"
+              ],
+              "path": [
                 "view"
               ],
               "query": [
@@ -185,7 +184,9 @@
             "url": {
               "raw": "{{baseUrl}}tc/bulk?product={{product}}",
               "host": [
-                "{{baseUrl}}tc",
+                "{{baseUrl}}tc"
+              ],
+              "path": [
                 "bulk"
               ],
               "query": [
@@ -286,34 +287,37 @@
       "name": "Template",
       "item": [
         {
-          "name": "GET /tc/verify",
+          "name": "POST /tc/verify",
           "request": {
-            "method": "GET",
-            "header": [],
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
-              "raw": "{{templateBaseUrl}}tc/verify?domain=myschool.edusite.in&regNo=REG-2026-0042&srNo=SR-1123&dob=2015-04-12T00:00:00Z",
+              "raw": "https://api-vweb.vidyaone.com/template/tc/verify",
+              "protocol": "https",
               "host": [
-                "{{templateBaseUrl}}tc",
-                "verify"
+                "api-vweb",
+                "vidyaone",
+                "com"
               ],
-              "query": [
-                {
-                  "key": "domain",
-                  "value": "myschool.edusite.in"
-                },
-                {
-                  "key": "regNo",
-                  "value": "REG-2026-0042"
-                },
-                {
-                  "key": "srNo",
-                  "value": "SR-1123"
-                },
-                {
-                  "key": "dob",
-                  "value": "2015-04-12T00:00:00Z"
-                }
+              "path": [
+                "template",
+                "tc",
+                "verify"
               ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"domain\": \"myschool.edusite.in\",\n  \"regNo\": \"REG-2026-0042\",\n  \"srNo\": \"SR-1123\",\n  \"dob\": \"2015-04-12T00:00:00Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         }
