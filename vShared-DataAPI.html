@@ -104,10 +104,10 @@
   <div class="menu">
     <a href="#template-options">Template options</a>
     <ul class="submenu">
-      <li><a href="#template-country"><code>GET /template/options/country</code></a></li>
-      <li><a href="#template-country-phone"><code>GET /template/options/country/phone</code></a></li>
-      <li><a href="#template-state"><code>GET /template/options/state</code></a></li>
-      <li><a href="#template-district"><code>GET /template/options/district</code></a></li>
+      <li><a href="#template-country"><code>GET /shared/options/country</code></a></li>
+      <li><a href="#template-country-phone"><code>GET /shared/options/country/phone</code></a></li>
+      <li><a href="#template-state"><code>GET /shared/options/state</code></a></li>
+      <li><a href="#template-district"><code>GET /shared/options/district</code></a></li>
     </ul>
   </div>
   <div class="menu">
@@ -145,16 +145,17 @@
   <tbody>
     <tr><td>Testing</td><td><code>https://api-shared.vidyaone.com/test/data/</code></td></tr>
     <tr><td>Production</td><td><code>https://api-shared.vidyaone.com/data/</code></td></tr>
+    <tr><td>Template options (Testing and Production)</td><td><code>https://api-vweb.vidyaone.com/template/</code></td></tr>
   </tbody>
 </table>
-<p class="small">Concatenate the base URL with the route shown in each endpoint below. There is no version segment.</p>
+<p class="small">Concatenate the base URL with the route shown in each endpoint below. <code>/shared/options/*</code> routes use the Template options base URL. There is no version segment.</p>
 </section>
 
 <section id="common-rules">
 <h2>Common request &amp; response rules</h2>
 
 <h4>Authentication</h4>
-<p>Authentication required on every route except <code>/template/options/*</code>, which is public.</p>
+<p>Authentication required on every route except <code>/shared/options/*</code>, which is public.</p>
 
 <h4>Common query parameter</h4>
 <table>
@@ -198,7 +199,7 @@
   <tbody>
     <tr><td class="status-ok">200</td><td>—</td><td>Success. Also returned for an empty result (<code>"data": []</code>).</td></tr>
     <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td>A required id query parameter (<code>categoryId</code>, <code>countryId</code>, <code>stateId</code>, <code>productId</code>) is missing, not a number, or <code>&le; 0</code>.</td></tr>
-    <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required. Never returned by <code>/template/options/*</code>.</td></tr>
+    <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required. Never returned by <code>/shared/options/*</code>.</td></tr>
     <tr><td class="status-err">500</td><td><code>INTERNAL_ERROR</code></td><td>Unexpected server error.</td></tr>
   </tbody>
 </table>
@@ -838,18 +839,18 @@
 <p>Public country, state and district lookup data. No authentication required. Each route returns the same data as its <code>/options/...</code> counterpart.</p>
 
 <details id="template-country">
-<summary>GET /template/options/country</summary>
+<summary>GET /shared/options/country</summary>
 <p>Country dropdown options. Only active entries are returned, sorted by country name (A–Z). No authentication required.</p>
 <h4>Request</h4>
 <table>
   <thead><tr><th>Environment</th><th>URL</th></tr></thead>
   <tbody>
-    <tr><td>Testing</td><td><code>GET https://api-shared.vidyaone.com/test/data/template/options/country</code></td></tr>
-    <tr><td>Production</td><td><code>GET https://api-shared.vidyaone.com/data/template/options/country</code></td></tr>
+    <tr><td>Testing</td><td><code>GET https://api-vweb.vidyaone.com/template/shared/options/country</code></td></tr>
+    <tr><td>Production</td><td><code>GET https://api-vweb.vidyaone.com/template/shared/options/country</code></td></tr>
   </tbody>
 </table>
 <h4>Sample request</h4>
-<pre><code>GET /template/options/country?product=lms    // optional, string — accepted, does not change the response</code></pre>
+<pre><code>GET /shared/options/country?product=lms    // optional, string — accepted, does not change the response</code></pre>
 <h4>Response</h4>
 <p><span class="status-ok">200 OK</span></p>
 <pre><code>{
@@ -863,18 +864,18 @@
 </details>
 
 <details id="template-country-phone">
-<summary>GET /template/options/country/phone</summary>
+<summary>GET /shared/options/country/phone</summary>
 <p>Country list with phone code, ISO codes and flag, for phone-number inputs. Only active entries are returned, sorted by country name (A–Z). No authentication required.</p>
 <h4>Request</h4>
 <table>
   <thead><tr><th>Environment</th><th>URL</th></tr></thead>
   <tbody>
-    <tr><td>Testing</td><td><code>GET https://api-shared.vidyaone.com/test/data/template/options/country/phone</code></td></tr>
-    <tr><td>Production</td><td><code>GET https://api-shared.vidyaone.com/data/template/options/country/phone</code></td></tr>
+    <tr><td>Testing</td><td><code>GET https://api-vweb.vidyaone.com/template/shared/options/country/phone</code></td></tr>
+    <tr><td>Production</td><td><code>GET https://api-vweb.vidyaone.com/template/shared/options/country/phone</code></td></tr>
   </tbody>
 </table>
 <h4>Sample request</h4>
-<pre><code>GET /template/options/country/phone?product=lms    // optional, string — accepted, does not change the response</code></pre>
+<pre><code>GET /shared/options/country/phone?product=lms    // optional, string — accepted, does not change the response</code></pre>
 <h4>Response</h4>
 <p><span class="status-ok">200 OK</span></p>
 <pre><code>{
@@ -895,14 +896,14 @@
 </details>
 
 <details id="template-state">
-<summary>GET /template/options/state</summary>
+<summary>GET /shared/options/state</summary>
 <p>State dropdown options for a country. Only active entries are returned, sorted by state name (A–Z). No authentication required.</p>
 <h4>Request</h4>
 <table>
   <thead><tr><th>Environment</th><th>URL</th></tr></thead>
   <tbody>
-    <tr><td>Testing</td><td><code>GET https://api-shared.vidyaone.com/test/data/template/options/state?countryId={countryId}</code></td></tr>
-    <tr><td>Production</td><td><code>GET https://api-shared.vidyaone.com/data/template/options/state?countryId={countryId}</code></td></tr>
+    <tr><td>Testing</td><td><code>GET https://api-vweb.vidyaone.com/template/shared/options/state?countryId={countryId}</code></td></tr>
+    <tr><td>Production</td><td><code>GET https://api-vweb.vidyaone.com/template/shared/options/state?countryId={countryId}</code></td></tr>
   </tbody>
 </table>
 <table>
@@ -912,7 +913,7 @@
   </tbody>
 </table>
 <h4>Sample request</h4>
-<pre><code>GET /template/options/state?product=lms    // optional, string — accepted, does not change the response
+<pre><code>GET /shared/options/state?product=lms    // optional, string — accepted, does not change the response
     &amp;countryId=1    // required, integer, > 0 — country to list states for</code></pre>
 <h4>Response</h4>
 <p><span class="status-ok">200 OK</span></p>
@@ -932,14 +933,14 @@
 </details>
 
 <details id="template-district">
-<summary>GET /template/options/district</summary>
+<summary>GET /shared/options/district</summary>
 <p>District dropdown options for a state. Only active entries are returned, sorted by district name (A–Z). No authentication required.</p>
 <h4>Request</h4>
 <table>
   <thead><tr><th>Environment</th><th>URL</th></tr></thead>
   <tbody>
-    <tr><td>Testing</td><td><code>GET https://api-shared.vidyaone.com/test/data/template/options/district?stateId={stateId}</code></td></tr>
-    <tr><td>Production</td><td><code>GET https://api-shared.vidyaone.com/data/template/options/district?stateId={stateId}</code></td></tr>
+    <tr><td>Testing</td><td><code>GET https://api-vweb.vidyaone.com/template/shared/options/district?stateId={stateId}</code></td></tr>
+    <tr><td>Production</td><td><code>GET https://api-vweb.vidyaone.com/template/shared/options/district?stateId={stateId}</code></td></tr>
   </tbody>
 </table>
 <table>
@@ -949,7 +950,7 @@
   </tbody>
 </table>
 <h4>Sample request</h4>
-<pre><code>GET /template/options/district?product=lms    // optional, string — accepted, does not change the response
+<pre><code>GET /shared/options/district?product=lms    // optional, string — accepted, does not change the response
     &amp;stateId=26    // required, integer, > 0 — state to list districts for</code></pre>
 <h4>Response</h4>
 <p><span class="status-ok">200 OK</span></p>

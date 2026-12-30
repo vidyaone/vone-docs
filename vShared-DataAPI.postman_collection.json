@@ -5,6 +5,11 @@
   },
   "variable": [
     {
+      "key": "templateBaseUrl",
+      "value": "https://api-vweb.vidyaone.com/template",
+      "description": "Base URL for /shared/options routes. Source: appsettings.json -> App:TemplateBaseUrl"
+    },
+    {
       "key": "baseUrl",
       "value": "https://api-shared.vidyaone.com/test/data",
       "type": "string"
@@ -479,12 +484,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/template/options/country?product=lms",
+              "raw": "{{templateBaseUrl}}/shared/options/country?product=lms",
               "host": [
-                "{{baseUrl}}"
+                "{{templateBaseUrl}}"
               ],
               "path": [
-                "template",
+                "shared",
                 "options",
                 "country"
               ],
@@ -503,12 +508,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/template/options/country/phone?product=lms",
+              "raw": "{{templateBaseUrl}}/shared/options/country/phone?product=lms",
               "host": [
-                "{{baseUrl}}"
+                "{{templateBaseUrl}}"
               ],
               "path": [
-                "template",
+                "shared",
                 "options",
                 "country",
                 "phone"
@@ -528,12 +533,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/template/options/state?product=lms&countryId=1",
+              "raw": "{{templateBaseUrl}}/shared/options/state?product=lms&countryId=1",
               "host": [
-                "{{baseUrl}}"
+                "{{templateBaseUrl}}"
               ],
               "path": [
-                "template",
+                "shared",
                 "options",
                 "state"
               ],
@@ -556,12 +561,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/template/options/district?product=lms&stateId=26",
+              "raw": "{{templateBaseUrl}}/shared/options/district?product=lms&stateId=26",
               "host": [
-                "{{baseUrl}}"
+                "{{templateBaseUrl}}"
               ],
               "path": [
-                "template",
+                "shared",
                 "options",
                 "district"
               ],
