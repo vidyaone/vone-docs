@@ -102,12 +102,12 @@
     </ul>
   </div>
   <div class="menu">
-    <a href="#external-options">External options</a>
+    <a href="#template-options">Template options</a>
     <ul class="submenu">
-      <li><a href="#external-country"><code>GET /external/options/country</code></a></li>
-      <li><a href="#external-country-phone"><code>GET /external/options/country/phone</code></a></li>
-      <li><a href="#external-state"><code>GET /external/options/state</code></a></li>
-      <li><a href="#external-district"><code>GET /external/options/district</code></a></li>
+      <li><a href="#template-country"><code>GET /template/options/country</code></a></li>
+      <li><a href="#template-country-phone"><code>GET /template/options/country/phone</code></a></li>
+      <li><a href="#template-state"><code>GET /template/options/state</code></a></li>
+      <li><a href="#template-district"><code>GET /template/options/district</code></a></li>
     </ul>
   </div>
   <div class="menu">
@@ -126,7 +126,7 @@
 
 <main>
 <h1>vShared-DataAPI — Developer Guide</h1>
-<p class="small">Documents the <strong>Options</strong>, <strong>External options</strong> and <strong>Product</strong> resources — shared lookup/reference data and product/plan option data used across VIDYAOne products.</p>
+<p class="small">Documents the <strong>Options</strong>, <strong>Template options</strong> and <strong>Product</strong> resources — shared lookup/reference data and product/plan option data used across VIDYAOne products.</p>
 
 <section id="postman-setup">
 <h2>Postman setup guide</h2>
@@ -154,7 +154,7 @@
 <h2>Common request &amp; response rules</h2>
 
 <h4>Authentication</h4>
-<p>Authentication required on every route except <code>/external/options/*</code>, which is public.</p>
+<p>Authentication required on every route except <code>/template/options/*</code>, which is public.</p>
 
 <h4>Common query parameter</h4>
 <table>
@@ -198,7 +198,7 @@
   <tbody>
     <tr><td class="status-ok">200</td><td>—</td><td>Success. Also returned for an empty result (<code>"data": []</code>).</td></tr>
     <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td>A required id query parameter (<code>categoryId</code>, <code>countryId</code>, <code>stateId</code>, <code>productId</code>) is missing, not a number, or <code>&le; 0</code>.</td></tr>
-    <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required. Never returned by <code>/external/options/*</code>.</td></tr>
+    <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required. Never returned by <code>/template/options/*</code>.</td></tr>
     <tr><td class="status-err">500</td><td><code>INTERNAL_ERROR</code></td><td>Unexpected server error.</td></tr>
   </tbody>
 </table>
@@ -833,23 +833,23 @@
 
 </section>
 
-<section id="external-options">
-<h2>External options</h2>
+<section id="template-options">
+<h2>Template options</h2>
 <p>Public country, state and district lookup data. No authentication required. Each route returns the same data as its <code>/options/...</code> counterpart.</p>
 
-<details id="external-country">
-<summary>GET /external/options/country</summary>
+<details id="template-country">
+<summary>GET /template/options/country</summary>
 <p>Country dropdown options. Only active entries are returned, sorted by country name (A–Z). No authentication required.</p>
 <h4>Request</h4>
 <table>
   <thead><tr><th>Environment</th><th>URL</th></tr></thead>
   <tbody>
-    <tr><td>Testing</td><td><code>GET https://api-shared.vidyaone.com/test/data/external/options/country</code></td></tr>
-    <tr><td>Production</td><td><code>GET https://api-shared.vidyaone.com/data/external/options/country</code></td></tr>
+    <tr><td>Testing</td><td><code>GET https://api-shared.vidyaone.com/test/data/template/options/country</code></td></tr>
+    <tr><td>Production</td><td><code>GET https://api-shared.vidyaone.com/data/template/options/country</code></td></tr>
   </tbody>
 </table>
 <h4>Sample request</h4>
-<pre><code>GET /external/options/country?product=lms    // optional, string — accepted, does not change the response</code></pre>
+<pre><code>GET /template/options/country?product=lms    // optional, string — accepted, does not change the response</code></pre>
 <h4>Response</h4>
 <p><span class="status-ok">200 OK</span></p>
 <pre><code>{
@@ -862,19 +862,19 @@
 <p>No route-specific errors.</p>
 </details>
 
-<details id="external-country-phone">
-<summary>GET /external/options/country/phone</summary>
+<details id="template-country-phone">
+<summary>GET /template/options/country/phone</summary>
 <p>Country list with phone code, ISO codes and flag, for phone-number inputs. Only active entries are returned, sorted by country name (A–Z). No authentication required.</p>
 <h4>Request</h4>
 <table>
   <thead><tr><th>Environment</th><th>URL</th></tr></thead>
   <tbody>
-    <tr><td>Testing</td><td><code>GET https://api-shared.vidyaone.com/test/data/external/options/country/phone</code></td></tr>
-    <tr><td>Production</td><td><code>GET https://api-shared.vidyaone.com/data/external/options/country/phone</code></td></tr>
+    <tr><td>Testing</td><td><code>GET https://api-shared.vidyaone.com/test/data/template/options/country/phone</code></td></tr>
+    <tr><td>Production</td><td><code>GET https://api-shared.vidyaone.com/data/template/options/country/phone</code></td></tr>
   </tbody>
 </table>
 <h4>Sample request</h4>
-<pre><code>GET /external/options/country/phone?product=lms    // optional, string — accepted, does not change the response</code></pre>
+<pre><code>GET /template/options/country/phone?product=lms    // optional, string — accepted, does not change the response</code></pre>
 <h4>Response</h4>
 <p><span class="status-ok">200 OK</span></p>
 <pre><code>{
@@ -894,15 +894,15 @@
 <p>No route-specific errors.</p>
 </details>
 
-<details id="external-state">
-<summary>GET /external/options/state</summary>
+<details id="template-state">
+<summary>GET /template/options/state</summary>
 <p>State dropdown options for a country. Only active entries are returned, sorted by state name (A–Z). No authentication required.</p>
 <h4>Request</h4>
 <table>
   <thead><tr><th>Environment</th><th>URL</th></tr></thead>
   <tbody>
-    <tr><td>Testing</td><td><code>GET https://api-shared.vidyaone.com/test/data/external/options/state?countryId={countryId}</code></td></tr>
-    <tr><td>Production</td><td><code>GET https://api-shared.vidyaone.com/data/external/options/state?countryId={countryId}</code></td></tr>
+    <tr><td>Testing</td><td><code>GET https://api-shared.vidyaone.com/test/data/template/options/state?countryId={countryId}</code></td></tr>
+    <tr><td>Production</td><td><code>GET https://api-shared.vidyaone.com/data/template/options/state?countryId={countryId}</code></td></tr>
   </tbody>
 </table>
 <table>
@@ -912,7 +912,7 @@
   </tbody>
 </table>
 <h4>Sample request</h4>
-<pre><code>GET /external/options/state?product=lms    // optional, string — accepted, does not change the response
+<pre><code>GET /template/options/state?product=lms    // optional, string — accepted, does not change the response
     &amp;countryId=1    // required, integer, > 0 — country to list states for</code></pre>
 <h4>Response</h4>
 <p><span class="status-ok">200 OK</span></p>
@@ -931,15 +931,15 @@
 </table>
 </details>
 
-<details id="external-district">
-<summary>GET /external/options/district</summary>
+<details id="template-district">
+<summary>GET /template/options/district</summary>
 <p>District dropdown options for a state. Only active entries are returned, sorted by district name (A–Z). No authentication required.</p>
 <h4>Request</h4>
 <table>
   <thead><tr><th>Environment</th><th>URL</th></tr></thead>
   <tbody>
-    <tr><td>Testing</td><td><code>GET https://api-shared.vidyaone.com/test/data/external/options/district?stateId={stateId}</code></td></tr>
-    <tr><td>Production</td><td><code>GET https://api-shared.vidyaone.com/data/external/options/district?stateId={stateId}</code></td></tr>
+    <tr><td>Testing</td><td><code>GET https://api-shared.vidyaone.com/test/data/template/options/district?stateId={stateId}</code></td></tr>
+    <tr><td>Production</td><td><code>GET https://api-shared.vidyaone.com/data/template/options/district?stateId={stateId}</code></td></tr>
   </tbody>
 </table>
 <table>
@@ -949,7 +949,7 @@
   </tbody>
 </table>
 <h4>Sample request</h4>
-<pre><code>GET /external/options/district?product=lms    // optional, string — accepted, does not change the response
+<pre><code>GET /template/options/district?product=lms    // optional, string — accepted, does not change the response
     &amp;stateId=26    // required, integer, > 0 — state to list districts for</code></pre>
 <h4>Response</h4>
 <p><span class="status-ok">200 OK</span></p>

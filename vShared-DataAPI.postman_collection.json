@@ -471,20 +471,20 @@
       ]
     },
     {
-      "name": "External options",
+      "name": "Template options",
       "item": [
         {
-          "name": "External country options",
+          "name": "Template country options",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/external/options/country?product=lms",
+              "raw": "{{baseUrl}}/template/options/country?product=lms",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "external",
+                "template",
                 "options",
                 "country"
               ],
@@ -498,17 +498,17 @@
           }
         },
         {
-          "name": "External country phone options",
+          "name": "Template country phone options",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/external/options/country/phone?product=lms",
+              "raw": "{{baseUrl}}/template/options/country/phone?product=lms",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "external",
+                "template",
                 "options",
                 "country",
                 "phone"
@@ -523,17 +523,17 @@
           }
         },
         {
-          "name": "External state options",
+          "name": "Template state options",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/external/options/state?product=lms&countryId=1",
+              "raw": "{{baseUrl}}/template/options/state?product=lms&countryId=1",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "external",
+                "template",
                 "options",
                 "state"
               ],
@@ -551,17 +551,17 @@
           }
         },
         {
-          "name": "External district options",
+          "name": "Template district options",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/external/options/district?product=lms&stateId=26",
+              "raw": "{{baseUrl}}/template/options/district?product=lms&stateId=26",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "external",
+                "template",
                 "options",
                 "district"
               ],
