@@ -102,6 +102,15 @@
     </ul>
   </div>
   <div class="menu">
+    <a href="#external-options">External options</a>
+    <ul class="submenu">
+      <li><a href="#external-country"><code>GET /external/options/country</code></a></li>
+      <li><a href="#external-country-phone"><code>GET /external/options/country/phone</code></a></li>
+      <li><a href="#external-state"><code>GET /external/options/state</code></a></li>
+      <li><a href="#external-district"><code>GET /external/options/district</code></a></li>
+    </ul>
+  </div>
+  <div class="menu">
     <a href="#product">Product</a>
     <ul class="submenu">
       <li><a href="#product-list"><code>GET /product/list</code></a></li>
@@ -117,7 +126,7 @@
 
 <main>
 <h1>vShared-DataAPI — Developer Guide</h1>
-<p class="small">Documents the <strong>Options</strong> and <strong>Product</strong> resources — shared lookup/reference data and product/plan option data used across VIDYAOne products.</p>
+<p class="small">Documents the <strong>Options</strong>, <strong>External options</strong> and <strong>Product</strong> resources — shared lookup/reference data and product/plan option data used across VIDYAOne products.</p>
 
 <section id="postman-setup">
 <h2>Postman setup guide</h2>
@@ -145,7 +154,7 @@
 <h2>Common request &amp; response rules</h2>
 
 <h4>Authentication</h4>
-<p>Authentication required on every route documented in this guide.</p>
+<p>Authentication required on every route except <code>/external/options/*</code>, which is public.</p>
 
 <h4>Common query parameter</h4>
 <table>
@@ -178,9 +187,9 @@
 <pre><code>{
   "success": false,
   "message": "Validation failed.",
-  "errors": [ { "code": "VALIDATION_FAILED", "message": "State ID must be greater than 0.", "field": "CountryId" } ],
-  "data": null
+  "errors": [ { "code": "VALIDATION_FAILED", "message": "Country ID must be greater than 0.", "field": "CountryId" } ]
 }</code></pre>
+<p>On errors, <code>data</code> (and <code>field</code> inside an error entry) may be <code>null</code> or missing — treat both the same.</p>
 <p>Each entry in <code>errors[]</code> has a machine-readable <code>code</code> — switch on <code>code</code>, not on <code>message</code> text.</p>
 
 <h4>Status &amp; error codes used in this guide</h4>
@@ -189,7 +198,7 @@
   <tbody>
     <tr><td class="status-ok">200</td><td>—</td><td>Success. Also returned for an empty result (<code>"data": []</code>).</td></tr>
     <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td>A required id query parameter (<code>categoryId</code>, <code>countryId</code>, <code>stateId</code>, <code>productId</code>) is missing, not a number, or <code>&le; 0</code>.</td></tr>
-    <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication cookie missing or invalid.</td></tr>
+    <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication required. Never returned by <code>/external/options/*</code>.</td></tr>
     <tr><td class="status-err">500</td><td><code>INTERNAL_ERROR</code></td><td>Unexpected server error.</td></tr>
   </tbody>
 </table>
@@ -818,6 +827,143 @@
   <thead><tr><th>Status</th><th><code>code</code></th><th>Fires when</th></tr></thead>
   <tbody>
     <tr><td class="status-err">401</td><td><code>UNAUTHORIZED</code></td><td>Authentication failed.</td></tr>
+  </tbody>
+</table>
+</details>
+
+</section>
+
+<section id="external-options">
+<h2>External options</h2>
+<p>Public country, state and district lookup data. No authentication required. Each route returns the same data as its <code>/options/...</code> counterpart.</p>
+
+<details id="external-country">
+<summary>GET /external/options/country</summary>
+<p>Country dropdown options. Only active entries are returned, sorted by country name (A–Z). No authentication required.</p>
+<h4>Request</h4>
+<table>
+  <thead><tr><th>Environment</th><th>URL</th></tr></thead>
+  <tbody>
+    <tr><td>Testing</td><td><code>GET https://api-shared.vidyaone.com/test/data/external/options/country</code></td></tr>
+    <tr><td>Production</td><td><code>GET https://api-shared.vidyaone.com/data/external/options/country</code></td></tr>
+  </tbody>
+</table>
+<h4>Sample request</h4>
+<pre><code>GET /external/options/country?product=lms    // optional, string — accepted, does not change the response</code></pre>
+<h4>Response</h4>
+<p><span class="status-ok">200 OK</span></p>
+<pre><code>{
+  "success": true,
+  "data": [
+    { "id": 1, "name": "India" },
+    { "id": 2, "name": "United States" }
+  ]
+}</code></pre>
+<p>No route-specific errors.</p>
+</details>
+
+<details id="external-country-phone">
+<summary>GET /external/options/country/phone</summary>
+<p>Country list with phone code, ISO codes and flag, for phone-number inputs. Only active entries are returned, sorted by country name (A–Z). No authentication required.</p>
+<h4>Request</h4>
+<table>
+  <thead><tr><th>Environment</th><th>URL</th></tr></thead>
+  <tbody>
+    <tr><td>Testing</td><td><code>GET https://api-shared.vidyaone.com/test/data/external/options/country/phone</code></td></tr>
+    <tr><td>Production</td><td><code>GET https://api-shared.vidyaone.com/data/external/options/country/phone</code></td></tr>
+  </tbody>
+</table>
+<h4>Sample request</h4>
+<pre><code>GET /external/options/country/phone?product=lms    // optional, string — accepted, does not change the response</code></pre>
+<h4>Response</h4>
+<p><span class="status-ok">200 OK</span></p>
+<pre><code>{
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "name": "India",
+      "phoneCode": "+91",
+      "flagEmoji": "🇮🇳",
+      "flagUrl": "https://flagcdn.com/in.svg",
+      "countryCode2": "IN",
+      "countryCode3": "IND"
+    }
+  ]
+}</code></pre>
+<p>No route-specific errors.</p>
+</details>
+
+<details id="external-state">
+<summary>GET /external/options/state</summary>
+<p>State dropdown options for a country. Only active entries are returned, sorted by state name (A–Z). No authentication required.</p>
+<h4>Request</h4>
+<table>
+  <thead><tr><th>Environment</th><th>URL</th></tr></thead>
+  <tbody>
+    <tr><td>Testing</td><td><code>GET https://api-shared.vidyaone.com/test/data/external/options/state?countryId={countryId}</code></td></tr>
+    <tr><td>Production</td><td><code>GET https://api-shared.vidyaone.com/data/external/options/state?countryId={countryId}</code></td></tr>
+  </tbody>
+</table>
+<table>
+  <thead><tr><th>Query param</th><th>Type</th><th>Required</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>countryId</code></td><td>integer</td><td class="req">yes</td><td>Must be <code>&gt; 0</code>. An unknown id returns <code>"data": []</code>.</td></tr>
+  </tbody>
+</table>
+<h4>Sample request</h4>
+<pre><code>GET /external/options/state?product=lms    // optional, string — accepted, does not change the response
+    &amp;countryId=1    // required, integer, > 0 — country to list states for</code></pre>
+<h4>Response</h4>
+<p><span class="status-ok">200 OK</span></p>
+<pre><code>{
+  "success": true,
+  "data": [
+    { "id": 26, "name": "Karnataka" },
+    { "id": 27, "name": "Maharashtra" }
+  ]
+}</code></pre>
+<table>
+  <thead><tr><th>Status</th><th><code>code</code></th><th>Fires when</th></tr></thead>
+  <tbody>
+    <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td><code>countryId</code> missing, not a number, or <code>&le; 0</code>.</td></tr>
+  </tbody>
+</table>
+</details>
+
+<details id="external-district">
+<summary>GET /external/options/district</summary>
+<p>District dropdown options for a state. Only active entries are returned, sorted by district name (A–Z). No authentication required.</p>
+<h4>Request</h4>
+<table>
+  <thead><tr><th>Environment</th><th>URL</th></tr></thead>
+  <tbody>
+    <tr><td>Testing</td><td><code>GET https://api-shared.vidyaone.com/test/data/external/options/district?stateId={stateId}</code></td></tr>
+    <tr><td>Production</td><td><code>GET https://api-shared.vidyaone.com/data/external/options/district?stateId={stateId}</code></td></tr>
+  </tbody>
+</table>
+<table>
+  <thead><tr><th>Query param</th><th>Type</th><th>Required</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>stateId</code></td><td>integer</td><td class="req">yes</td><td>Must be <code>&gt; 0</code>. An unknown id returns <code>"data": []</code>.</td></tr>
+  </tbody>
+</table>
+<h4>Sample request</h4>
+<pre><code>GET /external/options/district?product=lms    // optional, string — accepted, does not change the response
+    &amp;stateId=26    // required, integer, > 0 — state to list districts for</code></pre>
+<h4>Response</h4>
+<p><span class="status-ok">200 OK</span></p>
+<pre><code>{
+  "success": true,
+  "data": [
+    { "id": 49, "name": "Bengaluru Urban" },
+    { "id": 50, "name": "Bengaluru Rural" }
+  ]
+}</code></pre>
+<table>
+  <thead><tr><th>Status</th><th><code>code</code></th><th>Fires when</th></tr></thead>
+  <tbody>
+    <tr><td class="status-err">400</td><td><code>VALIDATION_FAILED</code></td><td><code>stateId</code> missing, not a number, or <code>&le; 0</code>.</td></tr>
   </tbody>
 </table>
 </details>

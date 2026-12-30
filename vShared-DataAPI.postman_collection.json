@@ -471,6 +471,116 @@
       ]
     },
     {
+      "name": "External options",
+      "item": [
+        {
+          "name": "External country options",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/external/options/country?product=lms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "external",
+                "options",
+                "country"
+              ],
+              "query": [
+                {
+                  "key": "product",
+                  "value": "lms"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "External country phone options",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/external/options/country/phone?product=lms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "external",
+                "options",
+                "country",
+                "phone"
+              ],
+              "query": [
+                {
+                  "key": "product",
+                  "value": "lms"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "External state options",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/external/options/state?product=lms&countryId=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "external",
+                "options",
+                "state"
+              ],
+              "query": [
+                {
+                  "key": "product",
+                  "value": "lms"
+                },
+                {
+                  "key": "countryId",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "External district options",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/external/options/district?product=lms&stateId=26",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "external",
+                "options",
+                "district"
+              ],
+              "query": [
+                {
+                  "key": "product",
+                  "value": "lms"
+                },
+                {
+                  "key": "stateId",
+                  "value": "26"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "Product",
       "item": [
         {
